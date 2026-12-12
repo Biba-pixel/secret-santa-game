@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's my Santa?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     STEP 1 OF SETUP: paste your Firebase web config here.
+     Leave it as null to run in DEMO mode (one computer, several tabs).
+     ============================================================ -->
+<script>
+window.FIREBASE_CONFIG = {
+  databaseURL: "https://secret-santa-game-7201d-default-rtdb.europe-west1.firebasedatabase.app"
+};
+/* Only the Realtime Database address is needed. Set this to null to run in demo mode. */
+</script>
+
+<style>
+:root{--bg:#0d2b22;--bg2:#163d31;--card:#1c4a3c;--ink:#fff7e8;--mute:#b5cdbf;--gold:#ffc23d;--red:#e8414f;--green:#2fbf71}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(circle at 50% -20%,#26654f,var(--bg) 62%) fixed;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.count{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;font-weight:700}
+p{margin:0}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--gold);color:#2a1b00}
+button.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff38}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0b231c;border:2px solid #ffffff30;border-radius:12px;padding:12px 14px;width:100%}
+.hidden{display:none!important}
+.kick{color:var(--gold);font-weight:800;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="elf" viewBox="0 0 40 48">
+    <ellipse cx="20" cy="37" rx="12" ry="9" fill="#fff"/>
+    <circle cx="20" cy="30" r="11" fill="#ffd8b0"/>
+    <circle cx="16" cy="29" r="1.7" fill="#2a1b00"/><circle cx="24" cy="29" r="1.7" fill="#2a1b00"/>
+    <ellipse cx="20" cy="38" rx="9" ry="5" fill="#fff"/>
+    <path d="M8 21 L23 3 L33 21 Z" fill="#e8414f"/>
+    <rect x="6" y="18" width="28" height="6" rx="3" fill="#fff"/>
+    <circle cx="23" cy="4" r="3.6" fill="#fff"/>
+  </symbol>
+</svg>
+
+<!-- ================= HOST (big screen) ================= -->
+<style>
+#host{display:grid;grid-template-rows:auto auto 1fr auto;min-height:100vh}
+#host header{display:flex;align-items:center;gap:18px;padding:16px 28px;flex-wrap:wrap}
+#host header .logo{font:700 26px Fredoka,sans-serif;display:flex;align-items:center;gap:10px}
+#host header .logo svg{width:34px;height:40px}
+#host header .sp{flex:1}
+#rlabel{color:var(--mute);font-weight:800}
+.join{display:flex;align-items:center;gap:12px;background:#ffffff12;border-radius:14px;padding:6px 8px 6px 14px}
+.join b{font:700 24px Fredoka,sans-serif;letter-spacing:.06em;color:var(--gold)}
+#miniqr{background:#fff;padding:4px;border-radius:8px;line-height:0}
+#miniqr img,#miniqr canvas{width:64px;height:64px}
+#mute{padding:8px 12px;min-height:40px}
+#demo{background:var(--gold);color:#2a1b00;padding:8px 28px;font-weight:700}
+#demo a{color:#2a1b00}
+#stage{display:grid;place-items:center;padding:12px 28px 24px;text-align:center}
+#stage .wrap{width:100%;max-width:1240px;display:grid;gap:22px;justify-items:center}
+#stage h1{font-size:clamp(36px,5.2vw,76px)}
+#stage .sub{font-size:clamp(18px,2vw,26px);color:var(--mute);max-width:900px}
+.count{font-size:clamp(90px,15vw,220px);color:var(--gold)}
+.count small{display:block;font:800 clamp(18px,2vw,26px) Nunito,sans-serif;color:var(--ink);margin-top:6px}
+.crowd{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;max-width:1100px}
+.elf{width:clamp(34px,3.6vw,54px);aspect-ratio:40/48;transition:transform .55s cubic-bezier(.5,-.4,.7,1),opacity .55s,filter .55s}
+.elf svg{width:100%;height:100%;display:block}
+.elf.out{opacity:.14;filter:grayscale(1);transform:translateY(18px) rotate(-24deg)}
+.elf.gone{transition:none}
+.bar{width:min(700px,90%);height:18px;background:#ffffff1c;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.late{opacity:0;animation:fadein .6s forwards}
+@keyframes fadein{to{opacity:1}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+#host footer{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding:16px 28px;background:#00000040}
+#host footer input{max-width:520px}
+#warn{width:100%;text-align:center;color:var(--gold);font-weight:700;min-height:1px}
+#warn:empty{display:none}
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:40px;align-items:center;text-align:left;width:100%}
+.qrbig{background:#fff;padding:18px;border-radius:24px;line-height:0;justify-self:center}
+.qrbig img,.qrbig canvas{width:min(340px,36vw);height:auto}
+.steps{display:grid;gap:8px;font-size:20px;margin:16px 0}
+.steps b{color:var(--gold)}
+.url{font-size:14px;color:var(--mute);word-break:break-all}
+.stats{font-weight:800;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips span{padding:6px 12px;border-radius:99px;background:#ffffff10;color:#ffffff70;font-weight:700;font-size:15px}
+.chips span.j{background:#ffffff26;color:var(--ink)}
+.chips span.r{background:var(--green);color:#04210f}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:800;color:var(--mute)}
+textarea{min-height:200px;margin:10px 0}
+@media(max-width:800px){.lobby{grid-template-columns:1fr}}
+/* reveal */
+.rname{font-size:clamp(70px,11vw,170px);color:var(--gold);font-family:Fredoka,sans-serif;font-weight:700;animation:pop .7s both}
+.cd{font-size:clamp(120px,20vw,280px);font-family:Fredoka,sans-serif;color:var(--ink);animation:pop .5s both}
+/* awards */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;width:100%}
+.award{background:var(--card);border-radius:22px;padding:24px;text-align:left}
+.award h2{font-size:30px;color:var(--gold);margin-bottom:12px}
+.award li{font-size:22px;margin:6px 0}
+.award li span{color:var(--mute);font-size:17px}
+/* picker */
+.overlay{position:fixed;inset:0;background:#05140fe8;display:grid;place-items:center;padding:24px;z-index:5}
+.pbox{width:min(1100px,100%);max-height:90vh;overflow:auto;display:grid;gap:16px;text-align:center}
+.pbox h2{font-size:44px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pgrid button{background:var(--card);color:var(--ink)}
+.pgrid button.done{opacity:.35}
+.pgrid button.sug{background:var(--gold);color:#2a1b00}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+<div id="host" class="hidden">
+  <div id="demo" class="hidden"></div>
+  <header>
+    <div class="logo"><svg><use href="#elf"/></svg>Who's my Santa?</div>
+    <span id="rlabel"></span>
+    <span class="sp"></span>
+    <div class="join" id="joinbox"><span>Join with code <b id="hcode"></b></span><div id="miniqr"></div></div>
+    <button class="ghost" id="mute" data-act="mute">Sound on</button>
+  </header>
+  <main id="stage"></main>
+  <footer id="foot"></footer>
+  <div id="pick" class="overlay hidden"></div>
+</div>
+<canvas id="confetti"></canvas>
+
+<!-- ================= PLAYER (phones) ================= -->
+<style>
+#app{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.pc{width:100%;max-width:460px;display:grid;gap:16px;text-align:center}
+.pc h2{font-size:34px}
+.pc p{font-size:18px;color:var(--mute)}
+.names{display:grid;gap:8px;max-height:55vh;overflow:auto;padding:2px}
+.names button{background:var(--card);color:var(--ink);text-align:left;font-size:19px}
+.names button.taken{opacity:.5}
+.names button.sure{background:var(--gold);color:#2a1b00;opacity:1}
+.note{background:#ffc23d22;color:var(--gold)!important;border-radius:12px;padding:10px}
+.yn{display:grid;gap:14px}
+.yn button{font:700 44px Fredoka,sans-serif;min-height:120px;border-radius:24px;color:#fff;transition:transform .1s,opacity .2s}
+.yn .y{background:var(--green)}.yn .n{background:var(--red)}
+.yn.picked button{opacity:.35}
+.yn.picked button.on{opacity:1;outline:5px solid #fff;outline-offset:3px}
+.yn button:active{transform:scale(.97)}
+.q{font:700 26px Fredoka,sans-serif;color:var(--ink)}
+.full{position:fixed;inset:0;display:grid;place-items:center;padding:24px}
+.full.out{background:#5c1119}.full.win{background:#7a5600}.full.det{background:#123f63}
+.full .pc h2{font-size:44px}
+.full .pc p{color:#ffffffd0}
+.blur{filter:blur(7px);cursor:pointer;color:var(--gold);font-weight:800;transition:filter .2s}
+.blur.show{filter:none}
+.small{font-size:15px!important}
+.pc .elfbig{width:90px;height:108px;justify-self:center}
+</style>
+<div id="app" class="hidden"></div>
+
+<script>
+{
+const P = new URLSearchParams(location.search);
+const CFG = window.FIREBASE_CONFIG;
+const DEMO = !CFG || P.has('demo');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const rnd = () => Math.random().toString(36).slice(2,8);
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
+
+/* ---------- data layer: Firebase Realtime Database, or a local demo store ---------- */
+function localStore(){
+  const KEY = 'ss-demo-db';
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('ss-demo') : null;
+  const load = () => ls.get(KEY) || {};
+  let data = load();
+  const subs = new Set();
+  const parts = p => p.split('/').filter(Boolean);
+  const get = p => parts(p).reduce((o,k) => (o == null ? undefined : o[k]), data);
+  const put = (p, v) => {
+    const ks = parts(p); let o = data;
+    for (let i = 0; i < ks.length - 1; i++){ if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+    const last = ks[ks.length-1];
+    if (v === null || v === undefined) delete o[last]; else o[last] = JSON.parse(JSON.stringify(v));
+  };
+  const notify = () => subs.forEach(s => { const v = get(s.path) ?? null; const j = JSON.stringify(v); if (j !== s.last){ s.last = j; s.cb(v === null ? null : JSON.parse(j)); } });
+  const commit = () => { ls.set(KEY, data); bc && bc.postMessage(1); notify(); };
+  if (bc) bc.onmessage = () => { data = load(); notify(); };
+  addEventListener('storage', e => { if (e.key === KEY){ data = load(); notify(); } });
+  return {
+    set(p, v){ put(p, v); commit(); return Promise.resolve(); },
+    update(p, o){ for (const k in o) put(p + '/' + k, o[k]); commit(); return Promise.resolve(); },
+    push(p, v){ const id = 'k' + Date.now().toString(36) + rnd(); put(p + '/' + id, v); commit(); return Promise.resolve(id); },
+    on(p, cb){ const s = { path: p, cb, last: undefined }; subs.add(s); setTimeout(() => { const v = get(p) ?? null; s.last = JSON.stringify(v); cb(v === null ? null : JSON.parse(s.last)); }); return () => subs.delete(s); }
+  };
+}
+async function fbStore(){
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadScript(V + 'firebase-app-compat.js');
+  await loadScript(V + 'firebase-database-compat.js');
+  firebase.initializeApp(CFG);
+  const db = firebase.database();
+  const clean = o => { const r = {}; for (const k in o) r[k] = o[k] === undefined ? null : o[k]; return r; };
+  return {
+    set: (p, v) => db.ref(p).set(v ?? null),
+    update: (p, o) => db.ref(p).update(clean(o)),
+    push: (p, v) => { const r = db.ref(p).push(); return r.set(v).then(() => r.key); },
+    on: (p, cb) => { const r = db.ref(p); const h = s => cb(s.val()); r.on('value', h); return () => r.off('value', h); }
+  };
+}
+const makeStore = () => DEMO ? Promise.resolve(localStore()) : fbStore();
+
+/* ---------- sound + confetti (big screen) ---------- */
+let AC, muted = false;
+function tone(f, d = .12, type = 'triangle', v = .14, at = 0){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03);
+  } catch(e){}
+}
+const fanfare = () => [523,659,784,1047].forEach((f,i) => tone(f, .35, 'square', .08, i*.13));
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('#confetti'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#ffc23d','#e8414f','#2fbf71','#ffffff','#7cc7ff'];
+  const ps = Array.from({length: 180}, () => ({ x: Math.random()*c.width, y: -20 - Math.random()*c.height*.5, vx: (Math.random()-.5)*4, vy: 2 + Math.random()*4, r: Math.random()*6.28, vr: (Math.random()-.5)*.3, s: 6 + Math.random()*8, c: cols[Math.floor(Math.random()*cols.length)] }));
+  const t0 = performance.now();
+  const step = now => {
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .04; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); x.restore(); });
+    if (now - t0 < 5000) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ============================================================
+   HOST — the big screen
+   ============================================================ */
+async function host(){
+  $('#host').classList.remove('hidden');
+  const S = await makeStore();
+  try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); } catch(e){}
+  let code = ls.get('ss-host-code');
+  if (!code){ code = newCode(); ls.set('ss-host-code', code); }
+  const G = 'games/' + code;
+  const joinUrl = location.origin + location.pathname + '?g=' + code + (DEMO ? '&demo' : '');
+  $('#hcode').textContent = code;
+  if (DEMO){
+    const d = $('#demo'); d.classList.remove('hidden');
+    d.innerHTML = 'Demo mode: phones can\'t connect yet (add your Firebase config). To try it here, <a href="' + esc(joinUrl) + '" target="_blank">open a test phone in a new tab</a>, as many as you like.';
+  }
+  drawQR($('#miniqr'), 64);
+
+  let roster = {}, claims = {}, ready = {}, hist = {}, st = { phase: 'lobby' };
+  let ans = {}, key = null, pings = {}, rev = null;
+  let curQ, curR, unA, unK, unP, unV, viewKey = '', vis = null, revealRun = {}, flashMsg = '', flashT = 0;
+
+  S.on(G + '/roster', v => { roster = v || {}; render(); });
+  S.on(G + '/claims', v => { claims = v || {}; render(); });
+  S.on(G + '/ready', v => { ready = v || {}; render(); });
+  S.on(G + '/hist', v => { hist = v || {}; render(); });
+  S.on(G + '/state', v => { st = v || { phase: 'lobby' }; resub(); render(); });
+  setInterval(() => update(), 2000);
+
+  function resub(){
+    if (st.qid !== curQ){
+      unA && unA(); unK && unK(); curQ = st.qid; ans = {}; key = null;
+      if (curQ){ unA = S.on(G + '/answers/' + curQ, v => { ans = v || {}; render(); }); unK = S.on(G + '/key/' + curQ, v => { key = v; render(); }); }
+    }
+    if (st.rid !== curR){
+      unP && unP(); unV && unV(); curR = st.rid; pings = {}; rev = null;
+      if (curR){ unP = S.on(G + '/pings/' + curR, v => { pings = v || {}; render(); }); unV = S.on(G + '/reveal/' + curR, v => { rev = v; render(); }); }
+    }
+  }
+
+  const name = id => (roster[id] && roster[id].n) || 'Someone';
+  const byOrder = (a, b) => (roster[a]?.o ?? 0) - (roster[b]?.o ?? 0);
+  const joinedIds = () => Object.keys(claims).filter(id => roster[id]).sort(byOrder);
+  const alive = () => Object.keys(st.pool || {}).filter(id => !(st.out || {})[id]);
+  const histList = () => Object.values(hist).sort((a, b) => (a.t || 0) - (b.t || 0));
+
+  function drawQR(el, size){
+    el.innerHTML = '';
+    if (window.QRCode){ new QRCode(el, { text: joinUrl, width: size * 2, height: size * 2, colorDark: '#0d2b22', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+    else if (size > 100){ el.style.cssText = 'color:#0d2b22;font:700 18px Nunito,sans-serif;line-height:1.4;max-width:340px;word-break:break-all'; el.textContent = 'Open on your phone: ' + joinUrl; }
+    else el.classList.add('hidden');
+  }
+
+  /* ----- views ----- */
+  const crowd = n => '<div class="crowd" id="crowd">' + Array.from({length: n}, (_, i) => '<i class="elf" data-i="' + i + '"><svg viewBox="0 0 40 48"><use href="#elf"/></svg></i>').join('') + '</div>';
+  const V = {
+    lobby: () => `<div class="wrap"><div class="lobby">
+        <div class="qrbig" id="bigqr"></div>
+        <div>
+          <h1>Who's my Santa?</h1>
+          <div class="steps">
+            <div><b>1.</b> Scan the code with your phone camera</div>
+            <div><b>2.</b> Pick your name</div>
+            <div><b>3.</b> Pick who <i>you</i> are Secret Santa for. Only your phone knows.</div>
+          </div>
+          <p class="url">${esc(joinUrl)}</p>
+          <p class="stats" id="stats" style="margin-top:14px"></p>
+          <div class="chips" id="chips"></div>
+          <details id="names" ${Object.keys(roster).length ? '' : 'open'}>
+            <summary>Guest list (${Object.keys(roster).length} names) — edit</summary>
+            <textarea id="rost" placeholder="One name per line">${esc(Object.keys(roster).sort(byOrder).map(id => roster[id].n).join('\n'))}</textarea>
+            <button data-act="saveroster">Save names</button>
+          </details>
+        </div></div></div>`,
+    intro: () => `<div class="wrap">
+        <p class="kick">Round ${st.rn || 1}</p>
+        <h1>${esc(name(st.det))} is looking for their Secret Santa</h1>
+        <p class="sub">Everyone else: answer every question truthfully about yourself. If your answer doesn't match the real Santa's, you're out.</p>
+        ${crowd(st.n0)}
+        <p class="stats" id="inline"></p></div>`,
+    asking: () => `<div class="wrap">
+        <p class="kick">Question ${st.qn}</p>
+        <h1>${st.qtext ? esc(st.qtext) : esc(name(st.det)) + ', ask your yes/no question!'}</h1>
+        <div class="bar"><i id="abar"></i></div>
+        <p class="stats" id="acount"></p>
+        ${crowd(st.n0)}</div>`,
+    result: () => {
+      const n = st.inn, gone = (st.prevIn ?? n) - n, dur = animDur(gone);
+      return `<div class="wrap">
+        <p class="kick">After question ${st.qn}</p>
+        <div class="count"><span id="cnum">${st.prevIn ?? n}</span><small>${n === 1 ? 'player left' : 'players still in'}</small></div>
+        ${crowd(st.n0)}
+        ${n <= 1
+          ? `<h1 class="late" style="animation-delay:${dur + 300}ms">${n === 1 ? 'Only one left!' : 'Nobody left!'}</h1><p class="sub late" style="animation-delay:${dur + 700}ms">${esc(name(st.det))}, who is your Secret Santa? Point at them!</p>`
+          : `<p class="sub late" style="animation-delay:${dur + 200}ms">${gone > 0 ? gone + ' knocked out. ' : 'Nobody knocked out. '}Next question, ${esc(name(st.det))}!</p>`}
+      </div>`;
+    },
+    reveal: () => `<div class="wrap"><p class="kick">Round ${st.rn || 1}</p><h1>${esc(name(st.det))}'s Secret Santa is…</h1><div id="rbox" style="min-height:clamp(140px,22vw,300px);display:grid;place-items:center"></div><p class="sub" id="rsub"></p></div>`,
+    end: () => {
+      const H = histList();
+      const dis = [...H].sort((a, b) => b.qs - a.qs).slice(0, 3);
+      const det = [...H].filter(h => h.qs > 0).sort((a, b) => a.qs - b.qs).slice(0, 3);
+      const li = (arr, who, txt) => arr.length ? arr.map(h => `<li>${esc(name(h[who]))} <span>${txt(h)}</span></li>`).join('') : '<li><span>No rounds played</span></li>';
+      return `<div class="wrap"><h1>That's a wrap!</h1><p class="sub">${H.length} Secret Santas revealed</p>
+        <div class="awards">
+          <div class="award"><h2>Master of Disguise</h2><ol>${li(dis, 'santa', h => 'hid for ' + h.qs + ' question' + (h.qs === 1 ? '' : 's'))}</ol></div>
+          <div class="award"><h2>Sharpest Detective</h2><ol>${li(det, 'det', h => 'found their Santa in ' + h.qs)}</ol></div>
+        </div></div>`;
+    }
+  };
+  const qInput = ph => `<input id="qtext" placeholder="${ph}" autocomplete="off" maxlength="120">`;
+  const C = {
+    lobby: () => `<button data-act="start" data-primary id="startbtn">Start the game</button><button class="ghost" data-act="newgame" id="ngbtn">New game</button>`,
+    intro: () => `${qInput('Type the question (optional), or just ask out loud')}<button data-act="open" data-primary>Open answers</button><button class="ghost" data-act="cancel">Cancel round</button>`,
+    asking: () => `<button data-act="lock" data-primary>Lock answers</button><button class="ghost" data-act="revealnow">Skip to reveal</button>`,
+    result: () => st.inn > 1
+      ? `${qInput('Next question (optional)')}<button data-act="open" data-primary>Next question</button><button class="ghost" data-act="undo">Undo</button><button class="ghost" data-act="revealnow">Reveal now</button>`
+      : `<button data-act="reveal" data-primary>Reveal the Santa</button><button class="ghost" data-act="undo">Undo</button>`,
+    reveal: () => `<button data-act="nextround" data-primary>Next round</button><button class="ghost" data-act="end">End game &amp; show awards</button>`,
+    end: () => `<button class="ghost" data-act="tolobby">Back to lobby</button><button class="ghost" data-act="newgame" id="ngbtn">New game</button>`
+  };
+
+  function render(){
+    const k = [st.phase, st.rid, st.qid, Object.keys(roster).length ? 1 : 0, st.phase === 'result' ? st.inn : ''].join('|');
+    if (k !== viewKey){
+      viewKey = k;
+      if (st.rid && (!vis || vis.rid !== st.rid)){
+        const order = Array.from({length: st.n0 || 0}, (_, i) => i);
+        for (let i = order.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        vis = { rid: st.rid, order, shown: 0 };
+      }
+      $('#stage').innerHTML = (V[st.phase] || V.lobby)();
+      $('#foot').innerHTML = (C[st.phase] || C.lobby)() + '<div id="warn"></div>';
+      $('#joinbox').classList.toggle('hidden', st.phase === 'lobby');
+      if (st.phase === 'lobby' || !st.phase) drawQR($('#bigqr'), 340);
+      const qi = $('#qtext'); if (qi) setTimeout(() => qi.focus(), 50);
+      if (st.phase === 'result') animateResult();
+    }
+    update();
+  }
+
+  function animDur(gone){ return gone > 0 ? Math.min(3000, gone * Math.min(260, 3000 / gone)) : 0; }
+
+  function syncCrowd(animate){
+    if (!vis || !$('#crowd')) return;
+    const els = [...document.querySelectorAll('#crowd .elf')];
+    const target = Math.max(0, (st.n0 || 0) - (st.inn ?? st.n0));
+    if (target < vis.shown){ vis.order.slice(target, vis.shown).forEach(i => els[i] && els[i].classList.remove('out', 'gone')); vis.shown = target; }
+    vis.order.slice(0, vis.shown).forEach(i => els[i] && els[i].classList.add('out', 'gone'));
+    if (target > vis.shown){
+      const todo = vis.order.slice(vis.shown, target);
+      vis.shown = target;
+      if (!animate){ todo.forEach(i => els[i] && els[i].classList.add('out', 'gone')); return; }
+      const stepMs = Math.min(260, 3000 / todo.length);
+      todo.forEach((i, k) => setTimeout(() => { els[i] && els[i].classList.add('out'); tone(700 - k * (300 / todo.length), .09, 'triangle', .1); }, k * stepMs));
+    }
+  }
+  function animateResult(){
+    const from = st.prevIn ?? st.inn, to = st.inn, gone = from - to, dur = animDur(gone);
+    syncCrowd(true);
+    const el = $('#cnum'); const t0 = performance.now();
+    const tick = now => { const p = dur ? Math.min(1, (now - t0) / dur) : 1; if (el) el.textContent = Math.round(from - gone * p); if (p < 1) requestAnimationFrame(tick); else if (to <= 1) { setTimeout(() => { tone(196, .6, 'sawtooth', .07); }, 250); } };
+    requestAnimationFrame(tick);
+  }
+
+  function update(){
+    const ph = st.phase || 'lobby';
+    $('#rlabel').textContent = st.rid && ph !== 'end' && ph !== 'lobby' ? 'Round ' + (st.rn || 1) : '';
+    $('#mute').textContent = muted ? 'Sound off' : 'Sound on';
+    if (ph === 'lobby'){
+      const j = joinedIds(), rd = j.filter(id => ready[id]);
+      const s = $('#stats'); if (s) s.textContent = Object.keys(roster).length ? `${j.length} of ${Object.keys(roster).length} joined · ${rd.length} ready` : 'Add the guest list to get started';
+      const ch = $('#chips'); if (ch) ch.innerHTML = Object.keys(roster).sort(byOrder).map(id => `<span class="${ready[id] ? 'r' : claims[id] ? 'j' : ''}">${esc(roster[id].n)}</span>`).join('');
+      const b = $('#startbtn'); if (b) b.disabled = rd.length < 3;
+    }
+    if (ph === 'intro' || ph === 'asking') syncCrowd(false);
+    if (ph === 'intro'){ const e = $('#inline'); if (e) e.textContent = st.n0 + ' players in the game'; }
+    if (ph === 'asking'){
+      const a = alive(), n = a.filter(id => ans[id]).length;
+      const b = $('#abar'); if (b) b.style.width = (a.length ? n / a.length * 100 : 0) + '%';
+      const c = $('#acount'); if (c) c.textContent = n + ' of ' + a.length + ' answered';
+    }
+    if (ph === 'reveal') runReveal();
+    let w = '';
+    if ((ph === 'intro' || ph === 'asking') && st.rid){
+      const pc = Object.keys(pings).length;
+      if (pc > 1) w = pc + ' phones think they are ' + name(st.det) + '\'s Santa. Someone picked the wrong person on their phone.';
+      else if (pc === 0 && Date.now() - (st.t || 0) > 12000) w = 'Still waiting for the Santa\'s phone to check in. Make sure everyone has the page open (late joiners can\'t play this round).';
+    }
+    if (Date.now() < flashT) w = flashMsg;
+    const we = $('#warn'); if (we && we.textContent !== w) we.textContent = w;
+  }
+  function flash(m){ flashMsg = m; flashT = Date.now() + 4000; update(); setTimeout(update, 4100); }
+
+  function runReveal(){
+    const r = st.rid; if (!r) return;
+    const known = rev || (st.inn === 1 ? alive()[0] : null);
+    const R = revealRun[r] || (revealRun[r] = { started: Date.now() });
+    if (!known){
+      if (!R.waitShown){ R.waitShown = true; const b = $('#rbox'); if (b) b.innerHTML = '<div class="cd">?</div>'; }
+      if (Date.now() - R.started > 7000 && !R.fallback){ R.fallback = true; const s = $('#rsub'); if (s) s.textContent = 'Secret Santa, please stand up!'; }
+      return;
+    }
+    if (R.done || R.running) { if (R.done && !$('#rbox .rname')) showName(known); return; }
+    R.running = true;
+    const b = $('#rbox'), steps = ['3', '2', '1'];
+    steps.forEach((s, i) => setTimeout(() => { const bb = $('#rbox'); if (bb) bb.innerHTML = '<div class="cd">' + s + '</div>'; tone(330 + i * 110, .18, 'square', .08); }, i * 800));
+    setTimeout(() => {
+      R.running = false; R.done = true; showName(known); fanfare(); confetti();
+      if (!hist[r]) S.set(G + '/hist/' + r, { det: st.det, santa: known, qs: st.qn || 0, t: Date.now() });
+    }, steps.length * 800);
+    if (b) b.innerHTML = '';
+  }
+  function showName(id){
+    const b = $('#rbox'); if (b) b.innerHTML = '<div class="rname">' + esc(name(id)) + '</div>';
+    const s = $('#rsub'); if (s) s.textContent = 'Hand over the gift, Santa!';
+  }
+
+  /* ----- actions ----- */
+  function openPicker(){
+    const done = new Set(histList().map(h => h.det));
+    const H = histList(), last = H.length ? H[H.length - 1].santa : null;
+    const ids = joinedIds().filter(id => ready[id]);
+    const chain = last && !done.has(last) && ids.includes(last);
+    $('#pick').innerHTML = `<div class="pbox"><h2>Who's next?</h2>
+      <p class="sub" style="color:var(--mute)">Pick who looks for their Santa next.${chain ? ' Highlighted: the last Santa, to keep the chain going.' : ''} Faded names have already had their turn.</p>
+      <div class="pgrid">${ids.map(id => `<button class="${done.has(id) ? 'done' : ''}${chain && id === last ? ' sug' : ''}" data-act="go" data-id="${esc(id)}">${esc(name(id))}</button>`).join('')}</div>
+      <div><button data-act="random">Pick someone at random</button> <button class="ghost" data-act="closepick">Cancel</button></div></div>`;
+    $('#pick').classList.remove('hidden');
+  }
+  function startRound(det){
+    $('#pick').classList.add('hidden');
+    const ids = joinedIds().filter(id => ready[id] && id !== det);
+    const pool = {}; ids.forEach(id => pool[id] = 1);
+    S.set(G + '/state', { phase: 'intro', rid: 'r' + Date.now().toString(36), rn: histList().length + 1, det, pool, n0: ids.length, inn: ids.length, prevIn: ids.length, qn: 0, out: null, prevOut: null, qid: null, qtext: '', t: Date.now() });
+  }
+  function openQ(){
+    const qn = (st.qn || 0) + 1, text = ($('#qtext')?.value || '').trim();
+    S.update(G + '/state', { phase: 'asking', qn, qid: st.rid + 'q' + qn, qtext: text });
+  }
+  function lock(){
+    if (key == null){ flash('Waiting for one more phone to answer…'); return; }
+    const out = Object.assign({}, st.out || {});
+    const a = alive();
+    a.forEach(id => { if (ans[id] !== key) out[id] = 1; });
+    const inn = a.filter(id => !out[id]).length;
+    S.update(G + '/state', { phase: 'result', out, prevOut: st.out || null, prevIn: st.inn, inn });
+  }
+  function undo(){ S.update(G + '/state', { phase: 'asking', out: st.prevOut || null, inn: st.prevIn, prevIn: st.prevIn }); }
+  function saveRoster(){
+    const names = [...new Set(($('#rost')?.value || '').split(/\n|,/).map(s => s.trim()).filter(Boolean))].slice(0, 100);
+    const byName = {}; Object.entries(roster).forEach(([id, r]) => byName[r.n.toLowerCase()] = id);
+    let max = Object.keys(roster).reduce((m, id) => Math.max(m, +id.slice(1) || 0), -1);
+    const nr = {}; names.forEach((n, i) => { const id = byName[n.toLowerCase()] || ('p' + (++max)); nr[id] = { n, o: i }; });
+    S.set(G + '/roster', nr);
+    viewKey = '';
+  }
+  let ngArmed = 0;
+  const acts = {
+    start: openPicker, nextround: openPicker,
+    go: el => startRound(el.dataset.id),
+    random: () => { const done = new Set(histList().map(h => h.det)); const c = joinedIds().filter(id => ready[id] && !done.has(id)); const all = c.length ? c : joinedIds().filter(id => ready[id]); if (all.length) startRound(all[Math.floor(Math.random() * all.length)]); },
+    closepick: () => $('#pick').classList.add('hidden'),
+    open: openQ, lock, undo,
+    revealnow: () => S.update(G + '/state', { phase: 'reveal' }),
+    reveal: () => S.update(G + '/state', { phase: 'reveal' }),
+    cancel: () => S.update(G + '/state', { phase: 'lobby', rid: null, qid: null }),
+    end: () => S.update(G + '/state', { phase: 'end' }),
+    tolobby: () => S.update(G + '/state', { phase: 'lobby', rid: null, qid: null }),
+    saveroster: saveRoster,
+    mute: () => { muted = !muted; update(); },
+    newgame: el => {
+      if (Date.now() - ngArmed > 3000){ ngArmed = Date.now(); el.textContent = 'Tap again to start over'; setTimeout(() => { if (el.isConnected) el.textContent = 'New game'; }, 3000); return; }
+      const keep = Object.keys(roster).sort(byOrder).map(id => roster[id].n);
+      const nc = newCode(); ls.set('ss-host-code', nc);
+      const nr = {}; keep.forEach((n, i) => nr['p' + i] = { n, o: i });
+      S.set('games/' + nc + '/roster', nr).then(() => location.reload());
+    }
+  };
+  document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && acts[el.dataset.act]){ e.preventDefault(); tone(880, .04, 'sine', .05); acts[el.dataset.act](el); } });
+  document.addEventListener('keydown', e => {
+    const t = e.target, typing = t.tagName === 'TEXTAREA' || t.tagName === 'INPUT';
+    if (e.key === 'Enter' && t.id === 'qtext'){ e.preventDefault(); $('#foot [data-primary]')?.click(); return; }
+    if (e.key === 'Escape') $('#pick').classList.add('hidden');
+    if (e.key === ' ' && !typing && $('#pick').classList.contains('hidden')){ e.preventDefault(); const b = $('#foot [data-primary]'); if (b && !b.disabled) b.click(); }
+  });
+  render();
+}
+function newCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({length: 4}, () => A[Math.floor(Math.random() * A.length)]).join(''); }
+
+/* ============================================================
+   PLAYER — phones
+   ============================================================ */
+async function player(code){
+  const app = $('#app'); app.classList.remove('hidden');
+  app.innerHTML = '<div class="pc"><p>Connecting…</p></div>';
+  let S;
+  try { S = await makeStore(); } catch(e){ app.innerHTML = '<div class="pc"><h2>Can\'t connect</h2><p>Check your internet connection and reload.</p></div>'; return; }
+  const G = 'games/' + code;
+  // In demo mode every tab is its own "phone", so keep identity per tab.
+  const ps = DEMO ? { get(k){ try { return JSON.parse(sessionStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k, JSON.stringify(v)); } catch(e){} } } : ls;
+  let dev = ps.get('ss-dev'); if (!dev){ dev = 'd' + rnd() + rnd(); ps.set('ss-dev', dev); }
+  const MK = 'ss-me-' + code, FK = 'ss-f-' + code;
+  let me = ps.get(MK) || {}; const save = () => ps.set(MK, me);
+  let flags = ps.get(FK) || {}; const saveF = () => ps.set(FK, flags);
+  let roster = null, claims = {}, st = { phase: 'lobby' }, q = '', sure = null, pendingRec = null, notice = '', view = '', readySent = false, peek = false;
+
+  S.on(G + '/roster', v => { roster = v || {}; render(); });
+  S.on(G + '/claims', v => { claims = v || {}; render(); });
+  S.on(G + '/state', v => { st = v || { phase: 'lobby' }; effects(); render(); });
+
+  const name = id => (roster && roster[id] && roster[id].n) || '?';
+  const sorted = () => Object.keys(roster || {}).sort((a, b) => roster[a].o - roster[b].o);
+  const inPool = () => !!(st.pool && me.pid && st.pool[me.pid]);
+  const isSanta = () => !!(me.rec && st.det && st.det === me.rec && inPool());
+  const isOut = () => !!(st.out && st.out[me.pid]);
+
+  function effects(){
+    if (!me.pid || !st.rid) return;
+    const r = st.rid;
+    if (isSanta() && ['intro', 'asking', 'result'].includes(st.phase) && !flags['p' + r]){ flags['p' + r] = 1; saveF(); S.push(G + '/pings/' + r, true); buzz([80, 60, 80]); }
+    if (st.phase === 'reveal' && isSanta() && !flags['r' + r]){ flags['r' + r] = 1; saveF(); S.set(G + '/reveal/' + r, me.pid); buzz([150, 80, 150, 80, 400]); }
+    if (inPool() && isOut() && !flags['o' + r]){ flags['o' + r] = 1; saveF(); buzz([350, 120, 350]); }
+    if (st.phase === 'result' && inPool() && !isOut() && st.inn === 1 && !flags['l' + r]){ flags['l' + r] = 1; saveF(); buzz([100, 60, 100, 60, 500]); }
+  }
+
+  const card = (inner, cls) => cls ? `<div class="full ${cls}"><div class="pc">${inner}</div></div>` : `<div class="pc">${inner}</div>`;
+  const elf = '<svg class="elfbig" viewBox="0 0 40 48"><use href="#elf"/></svg>';
+
+  function nameList(){
+    const ql = q.toLowerCase();
+    return sorted().filter(id => !ql || roster[id].n.toLowerCase().includes(ql)).map(id => {
+      const taken = claims[id] && claims[id] !== dev;
+      return `<button class="${taken ? 'taken' : ''}${sure === id ? ' sure' : ''}" data-act="pickme" data-id="${esc(id)}">${esc(roster[id].n)}${sure === id ? ' — taken on another phone. Tap again if this is really you' : taken ? ' (joined)' : ''}</button>`;
+    }).join('') || '<p>No match. Ask the host to add your name.</p>';
+  }
+  function recList(){
+    const ql = q.toLowerCase();
+    return sorted().filter(id => id !== me.pid && (!ql || roster[id].n.toLowerCase().includes(ql))).map(id => `<button data-act="pickrec" data-id="${esc(id)}">${esc(roster[id].n)}</button>`).join('') || '<p>No match.</p>';
+  }
+
+  function render(){
+    if (!roster){ return; }
+    if (!Object.keys(roster).length){ return paint('wait0', card(elf + '<h2>Almost ready</h2><p>The host is still adding the guest list. Keep this page open.</p>')); }
+    if (me.pid && !roster[me.pid]){ me = {}; save(); }
+    if (me.pid && claims[me.pid] && claims[me.pid] !== dev){ me = {}; save(); notice = 'Your name was picked on another phone. If that wasn\'t you, pick it again.'; }
+    if (me.pid && !claims[me.pid]) S.set(G + '/claims/' + me.pid, dev);
+    if (!me.pid){
+      if (view === 'name'){ $('#nl').innerHTML = nameList(); return; }
+      return paint('name', card(`<p class="kick">Step 1 of 2</p><h2>Who are you?</h2>${notice ? `<p class="note">${esc(notice)}</p>` : ''}<input id="q" placeholder="Search your name" autocomplete="off" value="${esc(q)}"><div class="names" id="nl">${nameList()}</div>`));
+    }
+    if (!me.rec){
+      if (pendingRec) return paint('conf' + pendingRec, card(`<p class="kick">Step 2 of 2</p><h2>You're Secret Santa for ${esc(name(pendingRec))}?</h2><p>Only your phone knows this. It never shows on the big screen.</p><button data-act="confrec">Yes, lock it in</button><button class="ghost" data-act="unrec">No, change</button>`));
+      if (view === 'rec'){ $('#nl').innerHTML = recList(); return; }
+      return paint('rec', card(`<p class="kick">Step 2 of 2 · Hi ${esc(name(me.pid))}!</p><h2>Who are you Secret Santa for?</h2><p>The person you bought a gift for. Keep it secret!</p><input id="q" placeholder="Search" autocomplete="off" value="${esc(q)}"><div class="names" id="nl">${recList()}</div><button class="ghost" data-act="reset">Back</button>`));
+    }
+    if (!readySent){ readySent = true; S.set(G + '/ready/' + me.pid, true); }
+
+    const ph = st.phase, inRound = st.rid && ['intro', 'asking', 'result', 'reveal'].includes(ph);
+    if (ph === 'end') return paint('end', card(elf + '<h2>That\'s a wrap!</h2><p>The awards are on the big screen.</p>'));
+    if (!inRound){
+      return paint('home' + peek, card(`${elf}<h2>You're in, ${esc(name(me.pid))}!</h2><p>Keep this page open and watch the big screen. When a round starts, your phone will tell you what to do.</p>
+        <p class="small">You're Secret Santa for <span class="blur ${peek ? 'show' : ''}" data-act="peek">${esc(name(me.rec))}</span> ${peek ? '' : '(tap to peek)'}</p>
+        <button class="ghost" data-act="reset">Wrong name? Start over</button>`));
+    }
+    if (st.det === me.pid){
+      const t = { intro: ['You\'re the detective!', 'Stand up! Ask yes/no questions out loud. Each one knocks out everyone who answers differently from your Santa.'],
+                  asking: ['Waiting for answers…', 'Everyone is answering your question. Watch the big screen.'],
+                  result: st.inn <= 1 ? ['Only one left!', 'Who\'s your Santa? Point at them, then the host reveals.'] : ['Watch the screen!', 'Get your next question ready.'],
+                  reveal: ['Here comes your Santa!', 'Look at the big screen.'] }[ph];
+      return paint('det' + ph + st.qid + st.inn, card(`<h2>${t[0]}</h2><p>${t[1]}</p>`, 'det'));
+    }
+    if (ph === 'reveal'){
+      if (isSanta()) return paint('rv1' + st.rid, card('<h2>Stand up, Santa!</h2><p>You\'ve been revealed. Go hand over your gift!</p>', 'win'));
+      return paint('rv0' + st.rid, card(elf + '<h2>Drumroll…</h2><p>Watch the big screen.</p>'));
+    }
+    if (!inPool()) return paint('watch' + st.rid, card(elf + '<h2>Watching this round</h2><p>You joined after it started. You\'ll be in the next one.</p>'));
+    if (isOut()) return paint('out' + st.rid, card('<h2>You\'re out!</h2><p>Your answer didn\'t match the Santa\'s. Watch the big screen to see who\'s still hiding.</p>', 'out'));
+    if (ph === 'intro'){
+      const msg = isSanta() ? 'Psst… this is your person. Answer every question truthfully.' : 'Get ready. Answer every question truthfully about yourself.';
+      return paint('intro' + st.rid, card(`${elf}<h2>New round!</h2><p class="q">${esc(name(st.det))} is the detective</p><p>${msg}</p>`));
+    }
+    if (ph === 'asking'){
+      const mine = (flags.a || {})[st.qid];
+      return paint('ask' + st.qid + mine, card(`<p class="kick">Question ${st.qn}</p><p class="q">${st.qtext ? esc(st.qtext) : 'Listen to ' + esc(name(st.det)) + '\'s question'}</p>
+        <div class="yn ${mine ? 'picked' : ''}"><button class="y ${mine === 'y' ? 'on' : ''}" data-act="ans" data-v="y">YES</button><button class="n ${mine === 'n' ? 'on' : ''}" data-act="ans" data-v="n">NO</button></div>
+        <p class="small">${mine ? 'Locked in. You can change it until the host locks answers.' : 'Answer truthfully about yourself.'}</p>`));
+    }
+    if (ph === 'result'){
+      if (st.inn === 1) return paint('last' + st.qid, card('<h2>You\'re the last one!</h2><p>Keep a straight face…</p>', 'win'));
+      return paint('in' + st.qid, card(`${elf}<h2>Still in!</h2><p>${st.inn} players left. Get ready for the next question.</p>`));
+    }
+  }
+  function paint(v, html){ if (v === view && v !== 'name' && v !== 'rec') return; view = v; app.innerHTML = html; }
+  function forceRender(){ view = ''; render(); }
+
+  let wl = null;
+  const wake = async () => { try { if (!wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); } } catch(e){} };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wl === null) wake(); });
+
+  app.addEventListener('input', e => { if (e.target.id === 'q'){ q = e.target.value; sure = null; render(); } });
+  app.addEventListener('click', e => {
+    wake();
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const a = el.dataset.act, id = el.dataset.id;
+    if (a === 'pickme'){
+      if (claims[id] && claims[id] !== dev && sure !== id){ sure = id; return render(); }
+      me = { pid: id }; save(); notice = ''; sure = null; q = '';
+      S.set(G + '/claims/' + id, dev); forceRender();
+    }
+    if (a === 'pickrec'){ pendingRec = id; forceRender(); }
+    if (a === 'unrec'){ pendingRec = null; forceRender(); }
+    if (a === 'confrec'){ me.rec = pendingRec; pendingRec = null; q = ''; save(); S.set(G + '/ready/' + me.pid, true); readySent = true; effects(); forceRender(); }
+    if (a === 'reset'){ if (me.pid) S.set(G + '/ready/' + me.pid, null); me = {}; save(); pendingRec = null; readySent = false; q = ''; forceRender(); }
+    if (a === 'peek'){ peek = !peek; forceRender(); }
+    if (a === 'ans' && st.phase === 'asking' && st.qid){
+      const v = el.dataset.v;
+      flags.a = flags.a || {}; flags.a[st.qid] = v; saveF();
+      S.set(G + '/answers/' + st.qid + '/' + me.pid, v);
+      if (isSanta()) S.set(G + '/key/' + st.qid, v);
+      buzz(30); forceRender();
+    }
+  });
+}
+
+/* ---------- start ---------- */
+const g = (P.get('g') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
+if (g) player(g); else host();
+}
+</script>
+</body>
+</html>
