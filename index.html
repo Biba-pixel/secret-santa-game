@@ -34,6 +34,65 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0b231c;b
 .kick{color:var(--gold);font-weight:800;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* ---------- festive polish ---------- */
+#snow,#trees{position:fixed;inset:0;pointer-events:none;z-index:0}
+#trees{top:auto;height:22vh;opacity:.5}
+#host,#app{position:relative;z-index:1}
+#host header{position:relative;padding-top:30px}
+#lights{position:absolute;left:0;right:0;top:0;height:30px;display:flex;justify-content:space-around;pointer-events:none}
+#lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:12px;border-top:2px solid #0a1a14;border-radius:50%}
+#lights i{width:10px;height:15px;border-radius:50% 50% 45% 45%;margin-top:10px;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:twinkle 1.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.2)}50%{opacity:.35;box-shadow:0 0 2px 0 var(--c)}}
+button{transition:transform .15s,box-shadow .2s,background .2s}
+button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 18px #0006}
+button[data-primary]:not(:disabled){animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #ffc23d55}50%{box-shadow:0 0 0 10px #ffc23d00}}
+.rise>*{animation:rise .7s cubic-bezier(.2,.9,.3,1.2) both}
+.rise>*:nth-child(2){animation-delay:.12s}.rise>*:nth-child(3){animation-delay:.24s}.rise>*:nth-child(4){animation-delay:.36s}.rise>*:nth-child(5){animation-delay:.48s}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+.gold{color:var(--gold);display:inline-block;animation:wobble 2.8s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.04)}}
+.elf{animation:bob 1.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.elf.out{animation:none}
+.elf.last{animation:hero 1.1s ease-in-out infinite;filter:drop-shadow(0 0 14px #ffc23d) drop-shadow(0 0 30px #ffc23d88);transform:scale(1.8);z-index:2}
+@keyframes hero{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.count span{display:inline-block}
+.count span.bump{animation:bump .18s ease-out}
+@keyframes bump{from{transform:scale(1.18);color:#fff}to{transform:none}}
+.bar i{background:linear-gradient(90deg,var(--gold),#fff3c4,var(--gold));background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.bar.ping{box-shadow:0 0 0 3px #ffc23d66}
+.chips span.pop{animation:pop .5s both}
+.qrbig{box-shadow:0 0 0 8px var(--red),0 0 0 14px #fff,0 18px 50px #0008;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-6px)}}
+/* gift reveal */
+.gift{position:relative;width:clamp(150px,16vw,220px);aspect-ratio:1/1;margin-top:30px}
+.gift .box{position:absolute;inset:22% 4% 0;background:var(--red);border-radius:10px;box-shadow:inset 0 -14px 0 #0002}
+.gift .box::before,.gift .lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:18%;translate:-50% 0;background:var(--gold)}
+.gift .lid{position:absolute;left:0;right:0;top:8%;height:20%;background:#f05561;border-radius:8px;transform-origin:20% 100%;z-index:2}
+.gift .lid::after{content:"";position:absolute;left:50%;top:-55%;width:46%;height:70%;translate:-50% 0;border:9px solid var(--gold);border-radius:50% 50% 10% 10%;border-bottom:0}
+.gift.shake{animation:shake .14s linear infinite}
+.gift.hard{animation-duration:.07s}
+@keyframes shake{0%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}100%{transform:rotate(-3deg)}}
+.gift.open .lid{animation:lidoff .8s cubic-bezier(.3,1.4,.6,1) forwards}
+@keyframes lidoff{to{transform:translate(-60%,-180%) rotate(-50deg);opacity:0}}
+.gift.open{animation:none}
+.gift.open .box{animation:sink .6s .3s both}
+@keyframes sink{to{transform:translateY(30px) scale(.9);opacity:0}}
+.rname{text-shadow:0 0 30px #ffc23d88,0 6px 0 #0004}
+.rwrap{display:grid;place-items:center}
+.rwrap>*{grid-area:1/1}
+/* phones */
+.pc{animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
+.full.out .pc{animation:shakex .5s both}
+@keyframes shakex{0%,100%{transform:none}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.full.win{animation:pulsebg 1.4s ease-in-out infinite}
+@keyframes pulsebg{0%,100%{background:#7a5600}50%{background:#a07400}}
+.full.det{background:radial-gradient(circle at 50% 30%,#1d5f93,#0c2e4c)}
+.pc .elfbig{animation:bob 1.8s ease-in-out infinite}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -48,6 +107,9 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0b231c;b
   </symbol>
 </svg>
 
+<canvas id="snow"></canvas>
+<svg id="trees" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><g fill="#071a13">
+<path d="M0 160 L60 40 L120 160Z M90 160 L170 10 L250 160Z M220 160 L280 60 L340 160Z M320 160 L400 30 L480 160Z M460 160 L520 70 L580 160Z M560 160 L650 20 L740 160Z M710 160 L770 60 L830 160Z M800 160 L880 25 L960 160Z M940 160 L1000 65 L1060 160Z M1030 160 L1110 15 L1200 160Z"/></g></svg>
 <!-- ================= HOST (big screen) ================= -->
 <style>
 #host{display:grid;grid-template-rows:auto auto 1fr auto;min-height:100vh}
@@ -60,7 +122,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0b231c;b
 .join b{font:700 24px Fredoka,sans-serif;letter-spacing:.06em;color:var(--gold)}
 #miniqr{background:#fff;padding:4px;border-radius:8px;line-height:0}
 #miniqr img,#miniqr canvas{width:64px;height:64px}
-#mute{padding:8px 12px;min-height:40px}
+#mute,#music{padding:8px 12px;min-height:40px}
 #demo{background:var(--gold);color:#2a1b00;padding:8px 28px;font-weight:700}
 #demo a{color:#2a1b00}
 #stage{display:grid;place-items:center;padding:12px 28px 24px;text-align:center}
@@ -69,7 +131,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0b231c;b
 #stage .sub{font-size:clamp(18px,2vw,26px);color:var(--mute);max-width:900px}
 .count{font-size:clamp(90px,15vw,220px);color:var(--gold)}
 .count small{display:block;font:800 clamp(18px,2vw,26px) Nunito,sans-serif;color:var(--ink);margin-top:6px}
-.crowd{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;max-width:1100px}
+.crowd{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;max-width:1100px;padding:18px 0 8px}
 .elf{width:clamp(34px,3.6vw,54px);aspect-ratio:40/48;transition:transform .55s cubic-bezier(.5,-.4,.7,1),opacity .55s,filter .55s}
 .elf svg{width:100%;height:100%;display:block}
 .elf.out{opacity:.14;filter:grayscale(1);transform:translateY(18px) rotate(-24deg)}
@@ -121,10 +183,12 @@ textarea{min-height:200px;margin:10px 0}
 <div id="host" class="hidden">
   <div id="demo" class="hidden"></div>
   <header>
+    <div id="lights"></div>
     <div class="logo"><svg><use href="#elf"/></svg>Who's my Santa?</div>
     <span id="rlabel"></span>
     <span class="sp"></span>
     <div class="join" id="joinbox"><span>Join with code <b id="hcode"></b></span><div id="miniqr"></div></div>
+    <button class="ghost" id="music" data-act="music">Music on</button>
     <button class="ghost" id="mute" data-act="mute">Sound on</button>
   </header>
   <main id="stage"></main>
@@ -220,18 +284,76 @@ async function fbStore(){
 const makeStore = () => DEMO ? Promise.resolve(localStore()) : fbStore();
 
 /* ---------- sound + confetti (big screen) ---------- */
-let AC, muted = false;
-function tone(f, d = .12, type = 'triangle', v = .14, at = 0){
-  if (muted) return;
+let AC, muted = false, musicOn = true, sfxBus, musicBus, noiseBuf;
+function audio(){
+  if (AC) return AC;
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03);
-  } catch(e){}
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination);
+    sfxBus = AC.createGain(); sfxBus.gain.value = 1; sfxBus.connect(comp);
+    musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(comp);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch(e){ AC = null; }
+  return AC;
 }
-const fanfare = () => [523,659,784,1047].forEach((f,i) => tone(f, .35, 'square', .08, i*.13));
+function tone(f, d = .12, type = 'triangle', v = .14, at = 0, bus){
+  if (muted || !audio()) return;
+  const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(bus || sfxBus); o.start(t); o.stop(t + d + .05);
+}
+function noise(at, d, v, freq = 6000, bus){
+  if (muted || !audio()) return;
+  const t = AC.currentTime + at, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(f).connect(g).connect(bus || sfxBus); s.start(t); s.stop(t + d + .02);
+}
+const fanfare = () => { [523,659,784,1047].forEach((f,i) => tone(f, .45, 'square', .07, i*.12)); tone(1568, .9, 'sine', .08, .5); [0,.05,.1].forEach(x => noise(.5 + x, .4, .12, 7000)); };
+const sparkle = () => [1319,1568,2093].forEach((f,i) => tone(f, .25, 'sine', .05, i*.05));
+function drumroll(sec){
+  if (muted || !audio()) return;
+  let t = 0, gap = .09;
+  while (t < sec){ noise(t, .07, .05 + .25 * (t / sec), 900); t += gap; gap = Math.max(.035, gap * .97); }
+  tone(110, .5, 'sine', .4, sec); noise(sec, .5, .3, 3000);
+}
+
+/* ---- background carols (public-domain melodies, played live) ---- */
+const NOTE = n => { const m = n.match(/^([A-G])(#?)(\d)$/); const st = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (st + (+m[3] + 1) * 12 - 69) / 12); };
+const parse = str => str.trim().split(/\s+/).map(t => { const [n, d, b] = t.split(':'); return { f: n === 'R' ? 0 : NOTE(n), d: +d, b: b ? NOTE(b) : 0 }; });
+const JB1 = 'E4:1:C3 E4:1 E4:2:G2 E4:1:C3 E4:1 E4:2:G2 E4:1:C3 G4:1 C4:1.5:G2 D4:.5 E4:2:C3 R:2:G2 ';
+const SONGS = [
+  { bpm: 168, swing: true, notes: parse(JB1 + 'F4:1:F2 F4:1 F4:1.5:C3 F4:.5 F4:1:C3 E4:1 E4:1:G2 E4:.5 E4:.5 E4:1:D3 D4:1 D4:1:A2 E4:1 D4:2:G2 G4:2:D3 ' + JB1 + 'F4:1:F2 F4:1 F4:1.5:C3 F4:.5 F4:1:C3 E4:1 E4:1:G2 E4:.5 E4:.5 G4:1:G2 G4:1 F4:1:D3 D4:1 C4:3:C3 R:1') },
+  { bpm: 132, notes: parse('D4:1:D3 G4:1:G2 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1:C3 C4:1 E4:1 A4:1:A2 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1:D3 D4:1 D4:1 B4:1:B2 B4:.5 C5:.5 B4:.5 A4:.5 G4:1:E3 E4:1 D4:.5 D4:.5 E4:1:C3 A4:1:D3 F#4:1 G4:3:G2 R:2') },
+  { bpm: 126, notes: parse('G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:C3 D4:1 E4:1:G2 C4:1 D4:.5:G2 E4:.5 F4:.5 D4:.5 E4:1.5:C3 D4:.5 C4:1:F2 B3:1:G2 C4:2:C3 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:C3 D4:1 E4:1:G2 C4:1 D4:.5:G2 E4:.5 F4:.5 D4:.5 E4:1.5:C3 D4:.5 C4:1:F2 B3:1:G2 C4:2:C3 D4:1.5:G2 E4:.5 F4:1:D3 D4:1 E4:1.5:C3 F4:.5 G4:1:G2 D4:1 E4:.5:A2 F#4:.5 G4:1 A4:.5:D3 B4:.5 C5:1 B4:1:D3 A4:1 G4:2:G2 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:A2 D4:1 E4:1:E3 C4:1 A4:.5:F2 A4:.5 A4:.5 A4:.5 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:2:C3 R:2') }
+];
+const music = { song: 0, idx: 0, next: 0, timer: null, level: .55 };
+function musicStart(){
+  if (!musicOn || muted || !audio() || music.timer) return;
+  if (AC.state === 'suspended') AC.resume();
+  music.next = AC.currentTime + .1;
+  musicBus.gain.setTargetAtTime(music.level, AC.currentTime, .5);
+  music.timer = setInterval(musicTick, 60);
+}
+function musicStop(){ if (music.timer){ clearInterval(music.timer); music.timer = null; } if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, .2); }
+function musicLevel(v){ music.level = v; if (musicBus && music.timer) musicBus.gain.setTargetAtTime(v, AC.currentTime, .6); }
+function musicTick(){
+  const S = SONGS[music.song], beat = 60 / S.bpm;
+  while (music.next < AC.currentTime + .35){
+    const n = S.notes[music.idx], at = music.next - AC.currentTime, dur = n.d * beat;
+    if (n.f){
+      tone(n.f, Math.min(dur * .95, 1.2), 'square', .045, at, musicBus);
+      tone(n.f * 2, Math.min(dur, .5), 'sine', .025, at, musicBus);
+    }
+    if (n.b){ tone(n.b, Math.min(dur * 1.8, .9), 'triangle', .16, at, musicBus); }
+    if (S.swing && (music.idx % 2 === 0)) noise(at, .06, .035, 8000, musicBus);
+    if (S.swing) noise(at + dur / 2, .05, .02, 9000, musicBus);
+    music.next += dur;
+    if (++music.idx >= S.notes.length){ music.idx = 0; music.song = (music.song + 1) % SONGS.length; music.next += beat; break; }
+  }
+}
 function confetti(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const c = $('#confetti'), x = c.getContext('2d');
@@ -247,11 +369,33 @@ function confetti(){
   requestAnimationFrame(step);
 }
 
+function snow(n){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('#snow'), x = c.getContext('2d');
+  let W, H; const fit = () => { W = c.width = innerWidth; H = c.height = innerHeight; }; fit(); addEventListener('resize', fit);
+  const f = Array.from({length: n}, () => ({ x: Math.random(), y: Math.random(), r: .8 + Math.random() * 2.6, s: .15 + Math.random() * .5, w: Math.random() * 6.28 }));
+  const step = () => {
+    x.clearRect(0, 0, W, H); x.fillStyle = '#ffffff';
+    for (const p of f){
+      p.y += p.s * p.r / H * 1.4; p.w += .01; if (p.y > 1.02){ p.y = -.02; p.x = Math.random(); }
+      x.globalAlpha = .35 + p.r / 6; x.beginPath(); x.arc((p.x + Math.sin(p.w) * .01) * W, p.y * H, p.r, 0, 6.29); x.fill();
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function lights(){
+  const el = $('#lights'); if (!el) return;
+  const cols = ['#ff4d5e', '#ffc23d', '#3ddc84', '#5ab8ff', '#ff8af0'];
+  el.innerHTML = Array.from({length: 34}, (_, i) => `<i style="--c:${cols[i % cols.length]};--d:${(-Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
+}
+
 /* ============================================================
    HOST — the big screen
    ============================================================ */
 async function host(){
   $('#host').classList.remove('hidden');
+  lights(); snow(140);
   const S = await makeStore();
   try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); } catch(e){}
   let code = ls.get('ss-host-code');
@@ -301,7 +445,7 @@ async function host(){
   }
 
   /* ----- views ----- */
-  const crowd = n => '<div class="crowd" id="crowd">' + Array.from({length: n}, (_, i) => '<i class="elf" data-i="' + i + '"><svg viewBox="0 0 40 48"><use href="#elf"/></svg></i>').join('') + '</div>';
+  const crowd = n => '<div class="crowd" id="crowd">' + Array.from({length: n}, (_, i) => '<i class="elf" style="--d:' + (Math.random() * -1.8).toFixed(2) + 's" data-i="' + i + '"><svg viewBox="0 0 40 48"><use href="#elf"/></svg></i>').join('') + '</div>';
   const V = {
     lobby: () => `<div class="wrap"><div class="lobby">
         <div class="qrbig" id="bigqr"></div>
@@ -321,13 +465,13 @@ async function host(){
             <button data-act="saveroster">Save names</button>
           </details>
         </div></div></div>`,
-    intro: () => `<div class="wrap">
+    intro: () => `<div class="wrap rise">
         <p class="kick">Round ${st.rn || 1}</p>
-        <h1>${esc(name(st.det))} is looking for their Secret Santa</h1>
+        <h1><span class="gold">${esc(name(st.det))}</span> is looking for their Secret Santa</h1>
         <p class="sub">Everyone else: answer every question truthfully about yourself. If your answer doesn't match the real Santa's, you're out.</p>
         ${crowd(st.n0)}
         <p class="stats" id="inline"></p></div>`,
-    asking: () => `<div class="wrap">
+    asking: () => `<div class="wrap rise">
         <p class="kick">Question ${st.qn}</p>
         <h1>${st.qtext ? esc(st.qtext) : esc(name(st.det)) + ', ask your yes/no question!'}</h1>
         <div class="bar"><i id="abar"></i></div>
@@ -344,13 +488,13 @@ async function host(){
           : `<p class="sub late" style="animation-delay:${dur + 200}ms">${gone > 0 ? gone + ' knocked out. ' : 'Nobody knocked out. '}Next question, ${esc(name(st.det))}!</p>`}
       </div>`;
     },
-    reveal: () => `<div class="wrap"><p class="kick">Round ${st.rn || 1}</p><h1>${esc(name(st.det))}'s Secret Santa is…</h1><div id="rbox" style="min-height:clamp(140px,22vw,300px);display:grid;place-items:center"></div><p class="sub" id="rsub"></p></div>`,
+    reveal: () => `<div class="wrap rise"><p class="kick">Round ${st.rn || 1}</p><h1><span class="gold">${esc(name(st.det))}</span>'s Secret Santa is…</h1><div id="rbox" class="rwrap" style="min-height:clamp(180px,24vw,320px)"><div class="gift" id="gift"><div class="lid"></div><div class="box"></div></div></div><p class="sub" id="rsub"></p></div>`,
     end: () => {
       const H = histList();
       const dis = [...H].sort((a, b) => b.qs - a.qs).slice(0, 3);
       const det = [...H].filter(h => h.qs > 0).sort((a, b) => a.qs - b.qs).slice(0, 3);
       const li = (arr, who, txt) => arr.length ? arr.map(h => `<li>${esc(name(h[who]))} <span>${txt(h)}</span></li>`).join('') : '<li><span>No rounds played</span></li>';
-      return `<div class="wrap"><h1>That's a wrap!</h1><p class="sub">${H.length} Secret Santas revealed</p>
+      return `<div class="wrap rise"><h1>That's a wrap!</h1><p class="sub">${H.length} Secret Santas revealed</p>
         <div class="awards">
           <div class="award"><h2>Master of Disguise</h2><ol>${li(dis, 'santa', h => 'hid for ' + h.qs + ' question' + (h.qs === 1 ? '' : 's'))}</ol></div>
           <div class="award"><h2>Sharpest Detective</h2><ol>${li(det, 'det', h => 'found their Santa in ' + h.qs)}</ol></div>
@@ -384,6 +528,8 @@ async function host(){
       if (st.phase === 'lobby' || !st.phase) drawQR($('#bigqr'), 340);
       const qi = $('#qtext'); if (qi) setTimeout(() => qi.focus(), 50);
       if (st.phase === 'result') animateResult();
+      if (st.phase === 'end') setTimeout(() => { fanfare(); confetti(); }, 400);
+      musicLevel({ lobby: .55, intro: .3, asking: .1, result: .25, reveal: 0, end: .55 }[st.phase || 'lobby'] ?? .4);
     }
     update();
   }
@@ -408,26 +554,53 @@ async function host(){
     const from = st.prevIn ?? st.inn, to = st.inn, gone = from - to, dur = animDur(gone);
     syncCrowd(true);
     const el = $('#cnum'); const t0 = performance.now();
-    const tick = now => { const p = dur ? Math.min(1, (now - t0) / dur) : 1; if (el) el.textContent = Math.round(from - gone * p); if (p < 1) requestAnimationFrame(tick); else if (to <= 1) { setTimeout(() => { tone(196, .6, 'sawtooth', .07); }, 250); } };
+    let shown = from;
+    const tick = now => {
+      const p = dur ? Math.min(1, (now - t0) / dur) : 1, v = Math.round(from - gone * p);
+      if (el && v !== shown){ shown = v; el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+      if (p < 1) requestAnimationFrame(tick);
+      else setTimeout(() => {
+        if (to === 1){ markLast(); sparkle(); tone(196, .7, 'sawtooth', .05, .1); }
+        else if (gone > 0) tone(523, .3, 'sine', .06);
+      }, 500);
+    };
     requestAnimationFrame(tick);
   }
 
+  function markLast(){ const left = [...document.querySelectorAll('#crowd .elf:not(.out)')]; if (left.length === 1) left[0].classList.add('last'); }
+  let chipSig = '', chipPrev = {}, lastAns = 0;
   function update(){
     const ph = st.phase || 'lobby';
     $('#rlabel').textContent = st.rid && ph !== 'end' && ph !== 'lobby' ? 'Round ' + (st.rn || 1) : '';
     $('#mute').textContent = muted ? 'Sound off' : 'Sound on';
+    $('#music').textContent = musicOn && !muted ? 'Music on' : 'Music off';
     if (ph === 'lobby'){
       const j = joinedIds(), rd = j.filter(id => ready[id]);
       const s = $('#stats'); if (s) s.textContent = Object.keys(roster).length ? `${j.length} of ${Object.keys(roster).length} joined · ${rd.length} ready` : 'Add the guest list to get started';
-      const ch = $('#chips'); if (ch) ch.innerHTML = Object.keys(roster).sort(byOrder).map(id => `<span class="${ready[id] ? 'r' : claims[id] ? 'j' : ''}">${esc(roster[id].n)}</span>`).join('');
-      const b = $('#startbtn'); if (b) b.disabled = rd.length < 3;
+      const ch = $('#chips');
+      if (ch){
+        const ids = Object.keys(roster).sort(byOrder), stt = id => ready[id] ? 'r' : claims[id] ? 'j' : '';
+        const sig = ids.map(id => id + stt(id)).join(',');
+        if (sig !== chipSig || !ch.children.length){
+          const fresh = chipSig !== '';
+          let newly = 0;
+          ch.innerHTML = ids.map(id => { const c = stt(id), pop = fresh && c && chipPrev[id] !== c; if (pop) newly++; return `<span class="${c}${pop ? ' pop' : ''}">${esc(roster[id].n)}</span>`; }).join('');
+          chipSig = sig; ids.forEach(id => chipPrev[id] = stt(id));
+          if (newly) sparkle();
+        }
+      }
+      const b = $('#startbtn'); if (b){ b.disabled = rd.length < 2; b.title = rd.length < 2 ? 'At least 2 players must be ready' : ''; }
+      if (s && Object.keys(roster).length && rd.length < 2) s.textContent += ' · need at least 2 ready to start';
     }
+    if (ph !== 'asking') lastAns = 0;
     if (ph === 'intro' || ph === 'asking') syncCrowd(false);
     if (ph === 'intro'){ const e = $('#inline'); if (e) e.textContent = st.n0 + ' players in the game'; }
     if (ph === 'asking'){
       const a = alive(), n = a.filter(id => ans[id]).length;
       const b = $('#abar'); if (b) b.style.width = (a.length ? n / a.length * 100 : 0) + '%';
       const c = $('#acount'); if (c) c.textContent = n + ' of ' + a.length + ' answered';
+      if (n > lastAns && b){ tone(1568 + n * 20, .12, 'sine', .04); b.parentNode.classList.add('ping'); setTimeout(() => b.parentNode && b.parentNode.classList.remove('ping'), 250); }
+      lastAns = n;
     }
     if (ph === 'reveal') runReveal();
     let w = '';
@@ -445,23 +618,27 @@ async function host(){
     const r = st.rid; if (!r) return;
     const known = rev || (st.inn === 1 ? alive()[0] : null);
     const R = revealRun[r] || (revealRun[r] = { started: Date.now() });
+    const gift = $('#gift');
     if (!known){
-      if (!R.waitShown){ R.waitShown = true; const b = $('#rbox'); if (b) b.innerHTML = '<div class="cd">?</div>'; }
+      if (gift && !gift.classList.contains('shake')) gift.classList.add('shake');
       if (Date.now() - R.started > 7000 && !R.fallback){ R.fallback = true; const s = $('#rsub'); if (s) s.textContent = 'Secret Santa, please stand up!'; }
       return;
     }
     if (R.done || R.running) { if (R.done && !$('#rbox .rname')) showName(known); return; }
     R.running = true;
-    const b = $('#rbox'), steps = ['3', '2', '1'];
-    steps.forEach((s, i) => setTimeout(() => { const bb = $('#rbox'); if (bb) bb.innerHTML = '<div class="cd">' + s + '</div>'; tone(330 + i * 110, .18, 'square', .08); }, i * 800));
+    const ROLL = 2600;
+    if (gift){ gift.classList.add('shake'); setTimeout(() => gift.classList.add('hard'), ROLL * .6); }
+    drumroll(ROLL / 1000);
     setTimeout(() => {
-      R.running = false; R.done = true; showName(known); fanfare(); confetti();
+      R.running = false; R.done = true;
+      const g = $('#gift'); if (g){ g.classList.remove('shake', 'hard'); g.classList.add('open'); }
+      setTimeout(() => { showName(known); fanfare(); confetti(); }, 250);
+      setTimeout(() => musicLevel(.45), 2500);
       if (!hist[r]) S.set(G + '/hist/' + r, { det: st.det, santa: known, qs: st.qn || 0, t: Date.now() });
-    }, steps.length * 800);
-    if (b) b.innerHTML = '';
+    }, ROLL);
   }
   function showName(id){
-    const b = $('#rbox'); if (b) b.innerHTML = '<div class="rname">' + esc(name(id)) + '</div>';
+    const b = $('#rbox'); if (b){ const g = $('#gift'); b.innerHTML = '<div class="rname">' + esc(name(id)) + '</div>'; if (g && g.classList.contains('open')) b.prepend(g); }
     const s = $('#rsub'); if (s) s.textContent = 'Hand over the gift, Santa!';
   }
 
@@ -517,7 +694,8 @@ async function host(){
     end: () => S.update(G + '/state', { phase: 'end' }),
     tolobby: () => S.update(G + '/state', { phase: 'lobby', rid: null, qid: null }),
     saveroster: saveRoster,
-    mute: () => { muted = !muted; update(); },
+    mute: () => { muted = !muted; if (muted) musicStop(); else musicStart(); update(); },
+    music: () => { musicOn = !musicOn; if (musicOn) musicStart(); else musicStop(); update(); },
     newgame: el => {
       if (Date.now() - ngArmed > 3000){ ngArmed = Date.now(); el.textContent = 'Tap again to start over'; setTimeout(() => { if (el.isConnected) el.textContent = 'New game'; }, 3000); return; }
       const keep = Object.keys(roster).sort(byOrder).map(id => roster[id].n);
@@ -526,6 +704,10 @@ async function host(){
       S.set('games/' + nc + '/roster', nr).then(() => location.reload());
     }
   };
+  let mStarted = false;
+  const kick = e => { if (mStarted || (e.target.closest && e.target.closest('#music,#mute'))) return; mStarted = true; musicStart(); };
+  document.addEventListener('pointerdown', kick);
+  document.addEventListener('keydown', kick);
   document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && acts[el.dataset.act]){ e.preventDefault(); tone(880, .04, 'sine', .05); acts[el.dataset.act](el); } });
   document.addEventListener('keydown', e => {
     const t = e.target, typing = t.tagName === 'TEXTAREA' || t.tagName === 'INPUT';
@@ -542,6 +724,7 @@ function newCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({len
    ============================================================ */
 async function player(code){
   const app = $('#app'); app.classList.remove('hidden');
+  snow(45);
   app.innerHTML = '<div class="pc"><p>Connecting…</p></div>';
   let S;
   try { S = await makeStore(); } catch(e){ app.innerHTML = '<div class="pc"><h2>Can\'t connect</h2><p>Check your internet connection and reload.</p></div>'; return; }
