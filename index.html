@@ -84,6 +84,18 @@ button[data-primary]:not(:disabled){animation:glow 2.4s ease-in-out infinite}
 .rname{text-shadow:0 0 30px #ffc23d88,0 6px 0 #0004}
 .rwrap{display:grid;place-items:center}
 .rwrap>*{grid-area:1/1}
+/* clue board */
+.said{font:700 clamp(28px,3.6vw,52px) Fredoka,sans-serif;animation:pop .6s both}
+.said b{display:inline-block;padding:0 .35em;border-radius:14px;margin-left:.2em}
+.said b.y{background:var(--green);color:#04210f}.said b.n{background:var(--red);color:#fff}
+.clues{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px;margin-top:6px}
+.clue{background:#ffffff16;border-radius:99px;padding:6px 8px 6px 14px;font-weight:700;font-size:clamp(14px,1.3vw,18px);display:inline-flex;align-items:center;gap:8px}
+.clue b{color:var(--gold)}
+.clue em{font-style:normal;padding:2px 10px;border-radius:99px}
+.clue.y em{background:var(--green);color:#04210f}.clue.n em{background:var(--red);color:#fff}
+.pclues{display:grid;gap:6px;text-align:left;background:#00000033;border-radius:16px;padding:12px 14px;max-height:40vh;overflow:auto}
+.pclues div{display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.pclues b{padding:1px 10px;border-radius:99px}.pclues b.y{background:var(--green);color:#04210f}.pclues b.n{background:var(--red)}
 /* phones */
 .pc{animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
 .full.out .pc{animation:shakex .5s both}
@@ -324,12 +336,25 @@ function drumroll(sec){
 const NOTE = n => { const m = n.match(/^([A-G])(#?)(\d)$/); const st = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (st + (+m[3] + 1) * 12 - 69) / 12); };
 const parse = str => str.trim().split(/\s+/).map(t => { const [n, d, b] = t.split(':'); return { f: n === 'R' ? 0 : NOTE(n), d: +d, b: b ? NOTE(b) : 0 }; });
 const JB1 = 'E4:1:C3 E4:1 E4:2:G2 E4:1:C3 E4:1 E4:2:G2 E4:1:C3 G4:1 C4:1.5:G2 D4:.5 E4:2:C3 R:2:G2 ';
+const JBV = 'G3:1:C3 E4:1 D4:1:G2 C4:1 G3:3:C3 G3:.5 G3:.5 G3:1:C3 E4:1 D4:1:G2 C4:1 A3:4:F2 A3:1:F2 F4:1 E4:1:C3 D4:1 B3:4:G2 G4:1:G2 G4:1 F4:1:D3 D4:1 E4:4:C3 '
+          + 'G3:1:C3 E4:1 D4:1:G2 C4:1 G3:4:C3 G3:1:C3 E4:1 D4:1:G2 C4:1 A3:3:F2 A3:1 A3:1:F2 F4:1 E4:1:C3 D4:1 G4:1:G2 G4:1 G4:1:D3 G4:1 A4:1:G2 G4:1 F4:1:B2 D4:1 C4:2:C3 G4:2:G2 ';
+const JBC = JB1 + 'F4:1:F2 F4:1 F4:1.5:C3 F4:.5 F4:1:C3 E4:1 E4:1:G2 E4:.5 E4:.5 E4:1:D3 D4:1 D4:1:A2 E4:1 D4:2:G2 G4:2:D3 ' + JB1 + 'F4:1:F2 F4:1 F4:1.5:C3 F4:.5 F4:1:C3 E4:1 E4:1:G2 E4:.5 E4:.5 G4:1:G2 G4:1 F4:1:D3 D4:1 ';
+const WW = 'D4:1:D3 G4:1:G2 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1:C3 C4:1 E4:1 A4:1:A2 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1:D3 D4:1 D4:1 B4:1:B2 B4:.5 C5:.5 B4:.5 A4:.5 G4:1:E3 E4:1 D4:.5 D4:.5 E4:1:C3 A4:1:D3 F#4:1 G4:2:G2 ';
+const WWT = 'D4:1:D3 G4:1:G2 G4:1 G4:1 F#4:2:D3 F#4:1 G4:1:E3 F#4:1 E4:1 D4:2:D3 A4:1 B4:1:G2 A4:.5 A4:.5 G4:.5 G4:.5 D5:1:B2 D4:1 D4:.5 D4:.5 E4:1:C3 A4:1:D3 F#4:1 G4:2:G2 ';
+const DH = 'G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:C3 D4:1 E4:1:G2 C4:1 D4:.5:G2 E4:.5 F4:.5 D4:.5 E4:1.5:C3 D4:.5 C4:1:F2 B3:1:G2 C4:2:C3 ';
+const GK = 'C4:1:C3 C4:1 C4:1:G2 D4:1 C4:1:C3 C4:1 G3:2:E3 A3:1:F2 G3:1 A3:1:G2 B3:1 C4:2:C3 C4:2:G2 ';
+const GR = 'A3:1:A2 A3:1 E4:1:E3 E4:1 D4:1:F2 C4:1 B3:1:E3 A3:1 G3:1:C3 A3:1 B3:1:G2 C4:1 D4:1:D3 E4:3:E3 ';
+const OT = 'G3:1:C3 C4:.75:C3 C4:.25 C4:1.5 D4:.5 E4:.75:C3 E4:.25 E4:1.5 E4:.5 D4:.5:G2 E4:.5 F4:1 B3:1:G2 D4:1:G2 C4:1:C3 R:1 ';
 const SONGS = [
-  { bpm: 168, swing: true, notes: parse(JB1 + 'F4:1:F2 F4:1 F4:1.5:C3 F4:.5 F4:1:C3 E4:1 E4:1:G2 E4:.5 E4:.5 E4:1:D3 D4:1 D4:1:A2 E4:1 D4:2:G2 G4:2:D3 ' + JB1 + 'F4:1:F2 F4:1 F4:1.5:C3 F4:.5 F4:1:C3 E4:1 E4:1:G2 E4:.5 E4:.5 G4:1:G2 G4:1 F4:1:D3 D4:1 C4:3:C3 R:1') },
-  { bpm: 132, notes: parse('D4:1:D3 G4:1:G2 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1:C3 C4:1 E4:1 A4:1:A2 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1:D3 D4:1 D4:1 B4:1:B2 B4:.5 C5:.5 B4:.5 A4:.5 G4:1:E3 E4:1 D4:.5 D4:.5 E4:1:C3 A4:1:D3 F#4:1 G4:3:G2 R:2') },
-  { bpm: 126, notes: parse('G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:C3 D4:1 E4:1:G2 C4:1 D4:.5:G2 E4:.5 F4:.5 D4:.5 E4:1.5:C3 D4:.5 C4:1:F2 B3:1:G2 C4:2:C3 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:C3 D4:1 E4:1:G2 C4:1 D4:.5:G2 E4:.5 F4:.5 D4:.5 E4:1.5:C3 D4:.5 C4:1:F2 B3:1:G2 C4:2:C3 D4:1.5:G2 E4:.5 F4:1:D3 D4:1 E4:1.5:C3 F4:.5 G4:1:G2 D4:1 E4:.5:A2 F#4:.5 G4:1 A4:.5:D3 B4:.5 C5:1 B4:1:D3 A4:1 G4:2:G2 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:A2 D4:1 E4:1:E3 C4:1 A4:.5:F2 A4:.5 A4:.5 A4:.5 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:2:C3 R:2') }
+  { bpm: 168, wave: 'square', bells: true, notes: parse(JBV + JBC + 'C4:3:C3 R:1 ' + JBC + 'C4:3:C3 R:1') },
+  { bpm: 132, wave: 'triangle', notes: parse(WW + WW + WWT + WW + 'R:2') },
+  { bpm: 126, wave: 'square', notes: parse(DH + DH + 'D4:1.5:G2 E4:.5 F4:1:D3 D4:1 E4:1.5:C3 F4:.5 G4:1:G2 D4:1 E4:.5:A2 F#4:.5 G4:1 A4:.5:D3 B4:.5 C5:1 B4:1:D3 A4:1 G4:2:G2 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:1:A2 D4:1 E4:1:E3 C4:1 A4:.5:F2 A4:.5 A4:.5 A4:.5 G4:1.5:C3 F4:.5 E4:1:G2 D4:1 C4:2:C3 R:2') },
+  { bpm: 112, wave: 'triangle', notes: parse('C5:1:C3 B4:.75 A4:.25 G4:1.5:E3 F4:.5 E4:1:C3 D4:1:G2 C4:2:C3 G4:.5:C3 A4:1.5:F2 A4:.5 B4:1.5:G2 B4:.5 C5:2.5:C3 C5:.5 C5:.5:A2 B4:.5 A4:.5 G4:.5 G4:.75:E3 F4:.25 E4:.5 C5:.5:C3 C5:.5 B4:.5 A4:.5 G4:.5 G4:.75:E3 F4:.25 E4:.5 E4:.5:C3 E4:.5 E4:.5 E4:.5 E4:.25:C3 F4:.25 G4:1.5 F4:.25:G2 E4:.25 D4:.5 D4:.5 D4:.5 D4:.25:G2 E4:.25 F4:1.5 E4:.25:C3 D4:.25 C4:.5 C5:1:A2 A4:.5 G4:.75:C3 F4:.25 E4:.5 F4:.5:G2 E4:1 D4:1 C4:2:C3 R:2') },
+  { bpm: 120, wave: 'square', bells: true, notes: parse(GK + GK + 'G4:1:C3 F4:1 E4:1:G2 D4:1 E4:1:C3 D4:1 C4:2:A2 A3:1:F2 G3:1 A3:1:G2 B3:1 C4:2:C3 C4:2:G2 G3:1:E3 G3:1 A3:1:F2 B3:1 C4:1:C3 C4:1 D4:2:G2 G4:1:C3 F4:1 E4:1:G2 D4:1 C4:2:F2 F4:2:F2 C4:4:C3 R:2') },
+  { bpm: 132, wave: 'triangle', notes: parse(GR + GR + 'E4:1:A2 F4:1 D4:1:D3 E4:1 F4:1:D3 G4:1 A4:1:F2 E4:1 D4:1:G2 C4:1 A3:1:A2 B3:1 C4:1:C3 D4:1 E4:3:E3 E4:1 E4:1:A2 D4:1 C4:1:F2 B3:1 A3:1:A2 C4:1 B3:1:E3 A3:1 G3:2:C3 A3:1:F2 C4:1 B3:1:E3 A3:3:A2 R:2') },
+  { bpm: 100, wave: 'triangle', notes: parse(OT + OT + 'G4:.5:C3 G4:.5 E4:.5 A4:1.5:F2 G4:.5 G4:.5:C3 F4:.5 F4:1.5 F4:.5:G2 F4:.5 D4:.5 G4:1.5 F4:.5 F4:.5:C3 E4:.5 E4:1 R:.5 ' + OT + 'R:2') }
 ];
-const music = { song: 0, idx: 0, next: 0, timer: null, level: .55 };
+const music = { song: 0, idx: 0, pass: 0, next: 0, timer: null, level: .55 };
 function musicStart(){
   if (!musicOn || muted || !audio() || music.timer) return;
   if (AC.state === 'suspended') AC.resume();
@@ -340,18 +365,23 @@ function musicStart(){
 function musicStop(){ if (music.timer){ clearInterval(music.timer); music.timer = null; } if (musicBus) musicBus.gain.setTargetAtTime(0, AC.currentTime, .2); }
 function musicLevel(v){ music.level = v; if (musicBus && music.timer) musicBus.gain.setTargetAtTime(v, AC.currentTime, .6); }
 function musicTick(){
-  const S = SONGS[music.song], beat = 60 / S.bpm;
+  const S0 = SONGS[music.song], alt = music.pass === 1;
+  const S = alt ? { ...S0, wave: S0.wave === 'square' ? 'triangle' : 'square', bells: true } : S0, beat = 60 / S.bpm;
   while (music.next < AC.currentTime + .35){
     const n = S.notes[music.idx], at = music.next - AC.currentTime, dur = n.d * beat;
     if (n.f){
-      tone(n.f, Math.min(dur * .95, 1.2), 'square', .045, at, musicBus);
-      tone(n.f * 2, Math.min(dur, .5), 'sine', .025, at, musicBus);
+      tone(n.f, Math.min(dur * .95, 1.2), S.wave || 'square', S.wave === 'triangle' ? .09 : .045, at, musicBus);
+      tone(n.f * 2, Math.min(dur, .5), 'sine', alt ? .05 : .025, at, musicBus);
     }
     if (n.b){ tone(n.b, Math.min(dur * 1.8, .9), 'triangle', .16, at, musicBus); }
-    if (S.swing && (music.idx % 2 === 0)) noise(at, .06, .035, 8000, musicBus);
-    if (S.swing) noise(at + dur / 2, .05, .02, 9000, musicBus);
+    if (S.bells && (music.idx % 2 === 0)) noise(at, .06, .035, 8000, musicBus);
+    if (S.bells) noise(at + dur / 2, .05, .02, 9000, musicBus);
     music.next += dur;
-    if (++music.idx >= S.notes.length){ music.idx = 0; music.song = (music.song + 1) % SONGS.length; music.next += beat; break; }
+    if (++music.idx >= S.notes.length){
+      music.idx = 0;
+      if (music.pass === 0) music.pass = 1; else { music.pass = 0; music.song = (music.song + 1) % SONGS.length; }
+      music.next += beat; break;
+    }
   }
 }
 function confetti(){
@@ -476,19 +506,22 @@ async function host(){
         <h1>${st.qtext ? esc(st.qtext) : esc(name(st.det)) + ', ask your yes/no question!'}</h1>
         <div class="bar"><i id="abar"></i></div>
         <p class="stats" id="acount"></p>
-        ${crowd(st.n0)}</div>`,
+        ${crowd(st.n0)}${clueBoard()}</div>`,
     result: () => {
-      const n = st.inn, gone = (st.prevIn ?? n) - n, dur = animDur(gone);
+      const n = st.inn, gone = (st.prevIn ?? n) - n, dur = animDur(gone) + HOLD;
+      const c = (st.clues || {})[st.qn];
       return `<div class="wrap">
-        <p class="kick">After question ${st.qn}</p>
+        <p class="kick">After question ${st.qn}${c && c.q ? ': ' + esc(c.q) : ''}</p>
+        ${c ? `<div class="said">The Santa said <b class="${c.a}">${c.a === 'y' ? 'YES' : 'NO'}</b></div>` : ''}
         <div class="count"><span id="cnum">${st.prevIn ?? n}</span><small>${n === 1 ? 'player left' : 'players still in'}</small></div>
         ${crowd(st.n0)}
         ${n <= 1
           ? `<h1 class="late" style="animation-delay:${dur + 300}ms">${n === 1 ? 'Only one left!' : 'Nobody left!'}</h1><p class="sub late" style="animation-delay:${dur + 700}ms">${esc(name(st.det))}, who is your Secret Santa? Point at them!</p>`
           : `<p class="sub late" style="animation-delay:${dur + 200}ms">${gone > 0 ? gone + ' knocked out. ' : 'Nobody knocked out. '}Next question, ${esc(name(st.det))}!</p>`}
+        ${clueBoard()}
       </div>`;
     },
-    reveal: () => `<div class="wrap rise"><p class="kick">Round ${st.rn || 1}</p><h1><span class="gold">${esc(name(st.det))}</span>'s Secret Santa is…</h1><div id="rbox" class="rwrap" style="min-height:clamp(180px,24vw,320px)"><div class="gift" id="gift"><div class="lid"></div><div class="box"></div></div></div><p class="sub" id="rsub"></p></div>`,
+    reveal: () => `<div class="wrap rise"><p class="kick">Round ${st.rn || 1}</p><h1><span class="gold">${esc(name(st.det))}</span>'s Secret Santa is…</h1><div id="rbox" class="rwrap" style="min-height:clamp(180px,24vw,320px)"><div class="gift" id="gift"><div class="lid"></div><div class="box"></div></div></div><p class="sub" id="rsub"></p>${clueBoard()}</div>`,
     end: () => {
       const H = histList();
       const dis = [...H].sort((a, b) => b.qs - a.qs).slice(0, 3);
@@ -501,13 +534,18 @@ async function host(){
         </div></div>`;
     }
   };
+  const clueList = () => Object.entries(st.clues || {}).map(([k, c]) => ({ n: +k, ...c })).sort((a, b) => a.n - b.n);
+  const clueBoard = () => {
+    const L = clueList(); if (!L.length) return '';
+    return `<div class="clues"><p class="kick" style="width:100%">What we know about the Santa</p>${L.map(c => `<span class="clue ${c.a}"><b>Q${c.n}</b> ${c.q ? esc(c.q) : ''}<em>${c.a === 'y' ? 'YES' : 'NO'}</em></span>`).join('')}</div>`;
+  };
   const qInput = ph => `<input id="qtext" placeholder="${ph}" autocomplete="off" maxlength="120">`;
   const C = {
     lobby: () => `<button data-act="start" data-primary id="startbtn">Start the game</button><button class="ghost" data-act="newgame" id="ngbtn">New game</button>`,
-    intro: () => `${qInput('Type the question (optional), or just ask out loud')}<button data-act="open" data-primary>Open answers</button><button class="ghost" data-act="cancel">Cancel round</button>`,
+    intro: () => `${qInput('Type the question so it goes on the clue board')}<button data-act="open" data-primary>Open answers</button><button class="ghost" data-act="cancel">Cancel round</button>`,
     asking: () => `<button data-act="lock" data-primary>Lock answers</button><button class="ghost" data-act="revealnow">Skip to reveal</button>`,
     result: () => st.inn > 1
-      ? `${qInput('Next question (optional)')}<button data-act="open" data-primary>Next question</button><button class="ghost" data-act="undo">Undo</button><button class="ghost" data-act="revealnow">Reveal now</button>`
+      ? `${qInput('Type the next question')}<button data-act="open" data-primary>Next question</button><button class="ghost" data-act="undo">Undo</button><button class="ghost" data-act="revealnow">Reveal now</button>`
       : `<button data-act="reveal" data-primary>Reveal the Santa</button><button class="ghost" data-act="undo">Undo</button>`,
     reveal: () => `<button data-act="nextround" data-primary>Next round</button><button class="ghost" data-act="end">End game &amp; show awards</button>`,
     end: () => `<button class="ghost" data-act="tolobby">Back to lobby</button><button class="ghost" data-act="newgame" id="ngbtn">New game</button>`
@@ -534,6 +572,7 @@ async function host(){
     update();
   }
 
+  const HOLD = 1300;
   function animDur(gone){ return gone > 0 ? Math.min(3000, gone * Math.min(260, 3000 / gone)) : 0; }
 
   function syncCrowd(animate){
@@ -551,7 +590,14 @@ async function host(){
     }
   }
   function animateResult(){
+    if (vis && $('#crowd')){ const els = [...document.querySelectorAll('#crowd .elf')]; vis.order.slice(0, vis.shown).forEach(i => els[i] && els[i].classList.add('out', 'gone')); }
+    const c = (st.clues || {})[st.qn];
+    if (c) (c.a === 'y' ? [784, 1047] : [392, 262]).forEach((f, i) => tone(f, .25, 'square', .07, .15 + i * .14));
+    setTimeout(animateDrop, HOLD);
+  }
+  function animateDrop(){
     const from = st.prevIn ?? st.inn, to = st.inn, gone = from - to, dur = animDur(gone);
+    if (st.phase !== 'result') return;
     syncCrowd(true);
     const el = $('#cnum'); const t0 = performance.now();
     let shown = from;
@@ -670,9 +716,9 @@ async function host(){
     const a = alive();
     a.forEach(id => { if (ans[id] !== key) out[id] = 1; });
     const inn = a.filter(id => !out[id]).length;
-    S.update(G + '/state', { phase: 'result', out, prevOut: st.out || null, prevIn: st.inn, inn });
+    S.update(G + '/state', { phase: 'result', out, prevOut: st.out || null, prevIn: st.inn, inn, ['clues/' + st.qn]: { q: st.qtext || '', a: key } });
   }
-  function undo(){ S.update(G + '/state', { phase: 'asking', out: st.prevOut || null, inn: st.prevIn, prevIn: st.prevIn }); }
+  function undo(){ S.update(G + '/state', { phase: 'asking', out: st.prevOut || null, inn: st.prevIn, prevIn: st.prevIn, ['clues/' + st.qn]: null }); }
   function saveRoster(){
     const names = [...new Set(($('#rost')?.value || '').split(/\n|,/).map(s => s.trim()).filter(Boolean))].slice(0, 100);
     const byName = {}; Object.entries(roster).forEach(([id, r]) => byName[r.n.toLowerCase()] = id);
@@ -800,7 +846,9 @@ async function player(code){
                   asking: ['Waiting for answers…', 'Everyone is answering your question. Watch the big screen.'],
                   result: st.inn <= 1 ? ['Only one left!', 'Who\'s your Santa? Point at them, then the host reveals.'] : ['Watch the screen!', 'Get your next question ready.'],
                   reveal: ['Here comes your Santa!', 'Look at the big screen.'] }[ph];
-      return paint('det' + ph + st.qid + st.inn, card(`<h2>${t[0]}</h2><p>${t[1]}</p>`, 'det'));
+      const L = Object.entries(st.clues || {}).sort((a, b) => a[0] - b[0]);
+      const cl = L.length ? `<div class="pclues"><p class="kick">Your Santa said</p>${L.map(([k, c]) => `<div><span>${c.q ? esc(c.q) : 'Question ' + esc(k)}</span><b class="${c.a}">${c.a === 'y' ? 'YES' : 'NO'}</b></div>`).join('')}</div>` : '';
+      return paint('det' + ph + st.qid + st.inn + L.length, card(`<h2>${t[0]}</h2><p>${t[1]}</p>${cl}`, 'det'));
     }
     if (ph === 'reveal'){
       if (isSanta()) return paint('rv1' + st.rid, card('<h2>Stand up, Santa!</h2><p>You\'ve been revealed. Go hand over your gift!</p>', 'win'));
