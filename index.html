@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who's my Santa?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 
 <!-- ============================================================
      STEP 1 OF SETUP: paste your Firebase web config here.
@@ -96,6 +96,13 @@ button[data-primary]:not(:disabled){animation:glow 2.4s ease-in-out infinite}
 .pclues{display:grid;gap:6px;text-align:left;background:#00000033;border-radius:16px;padding:12px 14px;max-height:40vh;overflow:auto}
 .pclues div{display:flex;justify-content:space-between;gap:10px;font-size:16px}
 .pclues b{padding:1px 10px;border-radius:99px}.pclues b.y{background:var(--green);color:#04210f}.pclues b.n{background:var(--red)}
+/* arabic subtitles */
+.ar{font-family:Cairo,Tahoma,sans-serif!important;color:#e8dcc4!important;font-size:16px!important;line-height:1.6;margin-top:-8px!important}
+.ar.arh{font-size:21px!important;font-weight:700;color:var(--gold)!important}
+.full .ar{color:#ffffffd8!important}.full .ar.arh{color:#fff!important}
+.arb{display:block;font:700 22px Cairo,Tahoma,sans-serif;margin-top:2px}
+.ars{display:block;font:600 17px Cairo,Tahoma,sans-serif;color:var(--mute);margin:-2px 0 4px 26px;text-align:left}
+.steps>div{text-align:left}
 /* phones */
 .pc{animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
 .full.out .pc{animation:shakex .5s both}
@@ -483,9 +490,9 @@ async function host(){
         <div>
           <h1>Who's my Santa?</h1>
           <div class="steps">
-            <div><b>1.</b> Scan the code with your phone camera</div>
-            <div><b>2.</b> Pick your name</div>
-            <div><b>3.</b> Pick who <i>you</i> are Secret Santa for. Only your phone knows.</div>
+            <div><b>1.</b> Scan the code with your phone camera <span class="ars" dir="rtl" lang="ar">امسح الرمز بكاميرا هاتفك</span></div>
+            <div><b>2.</b> Pick your name <span class="ars" dir="rtl" lang="ar">اختر اسمك</span></div>
+            <div><b>3.</b> Pick who <i>you</i> are Secret Santa for. Only your phone knows. <span class="ars" dir="rtl" lang="ar">اختر لمن اشتريت الهدية، وهاتفك وحده يعرف</span></div>
           </div>
           <p class="url">${esc(joinUrl)}</p>
           <p class="stats" id="stats" style="margin-top:14px"></p>
@@ -803,6 +810,8 @@ async function player(code){
     if (st.phase === 'result' && inPool() && !isOut() && st.inn === 1 && !flags['l' + r]){ flags['l' + r] = 1; saveF(); buzz([100, 60, 100, 60, 500]); }
   }
 
+  const AR = (t, big) => `<p class="ar${big ? ' arh' : ''}" dir="rtl" lang="ar">${t}</p>`;
+  const bdi = t => '<bdi>' + esc(t) + '</bdi>';
   const card = (inner, cls) => cls ? `<div class="full ${cls}"><div class="pc">${inner}</div></div>` : `<div class="pc">${inner}</div>`;
   const elf = '<svg class="elfbig" viewBox="0 0 40 48"><use href="#elf"/></svg>';
 
@@ -820,56 +829,57 @@ async function player(code){
 
   function render(){
     if (!roster){ return; }
-    if (!Object.keys(roster).length){ return paint('wait0', card(elf + '<h2>Almost ready</h2><p>The host is still adding the guest list. Keep this page open.</p>')); }
+    if (!Object.keys(roster).length){ return paint('wait0', card(elf + '<h2>Almost ready</h2>' + AR('لحظات ويبدأ اللعب', 1) + '<p>The host is still adding the guest list. Keep this page open.</p>' + AR('المضيف يضيف أسماء المشاركين. أبقِ هذه الصفحة مفتوحة.'))); }
     if (me.pid && !roster[me.pid]){ me = {}; save(); }
     if (me.pid && claims[me.pid] && claims[me.pid] !== dev){ me = {}; save(); notice = 'Your name was picked on another phone. If that wasn\'t you, pick it again.'; }
     if (me.pid && !claims[me.pid]) S.set(G + '/claims/' + me.pid, dev);
     if (!me.pid){
       if (view === 'name'){ $('#nl').innerHTML = nameList(); return; }
-      return paint('name', card(`<p class="kick">Step 1 of 2</p><h2>Who are you?</h2>${notice ? `<p class="note">${esc(notice)}</p>` : ''}<input id="q" placeholder="Search your name" autocomplete="off" value="${esc(q)}"><div class="names" id="nl">${nameList()}</div>`));
+      return paint('name', card(`<p class="kick">Step 1 of 2 · <bdi dir="rtl">الخطوة ١ من ٢</bdi></p><h2>Who are you?</h2>${AR('من أنت؟ اختر اسمك من القائمة', 1)}${notice ? `<p class="note">${esc(notice)}</p>` : ''}<input id="q" placeholder="Search your name · ابحث عن اسمك" autocomplete="off" value="${esc(q)}"><div class="names" id="nl">${nameList()}</div>`));
     }
     if (!me.rec){
-      if (pendingRec) return paint('conf' + pendingRec, card(`<p class="kick">Step 2 of 2</p><h2>You're Secret Santa for ${esc(name(pendingRec))}?</h2><p>Only your phone knows this. It never shows on the big screen.</p><button data-act="confrec">Yes, lock it in</button><button class="ghost" data-act="unrec">No, change</button>`));
+      if (pendingRec) return paint('conf' + pendingRec, card(`<p class="kick">Step 2 of 2 · <bdi dir="rtl">الخطوة ٢ من ٢</bdi></p><h2>You're Secret Santa for ${esc(name(pendingRec))}?</h2>${AR('هل اشتريت الهدية لـ ' + bdi(name(pendingRec)) + '؟', 1)}<p>Only your phone knows this. It never shows on the big screen.</p>${AR('هاتفك وحده يعرف ذلك، ولن يظهر أبداً على الشاشة الكبيرة.')}<button data-act="confrec">Yes, lock it in · نعم، تأكيد</button><button class="ghost" data-act="unrec">No, change · لا، تغيير</button>`));
       if (view === 'rec'){ $('#nl').innerHTML = recList(); return; }
-      return paint('rec', card(`<p class="kick">Step 2 of 2 · Hi ${esc(name(me.pid))}!</p><h2>Who are you Secret Santa for?</h2><p>The person you bought a gift for. Keep it secret!</p><input id="q" placeholder="Search" autocomplete="off" value="${esc(q)}"><div class="names" id="nl">${recList()}</div><button class="ghost" data-act="reset">Back</button>`));
+      return paint('rec', card(`<p class="kick">Step 2 of 2 · Hi ${esc(name(me.pid))}! · <bdi dir="rtl">الخطوة ٢ من ٢</bdi></p><h2>Who are you Secret Santa for?</h2>${AR('لمن اشتريت الهدية؟', 1)}<p>The person you bought a gift for. Keep it secret!</p>${AR('اختر الشخص الذي اشتريت له الهدية، وحافظ على السرّ!')}<input id="q" placeholder="Search · ابحث" autocomplete="off" value="${esc(q)}"><div class="names" id="nl">${recList()}</div><button class="ghost" data-act="reset">Back · رجوع</button>`));
     }
     if (!readySent){ readySent = true; S.set(G + '/ready/' + me.pid, true); }
 
     const ph = st.phase, inRound = st.rid && ['intro', 'asking', 'result', 'reveal'].includes(ph);
-    if (ph === 'end') return paint('end', card(elf + '<h2>That\'s a wrap!</h2><p>The awards are on the big screen.</p>'));
+    if (ph === 'end') return paint('end', card(elf + '<h2>That\'s a wrap!</h2>' + AR('انتهت اللعبة!', 1) + '<p>The awards are on the big screen.</p>' + AR('الجوائز على الشاشة الكبيرة.')));
     if (!inRound){
-      return paint('home' + peek, card(`${elf}<h2>You're in, ${esc(name(me.pid))}!</h2><p>Keep this page open and watch the big screen. When a round starts, your phone will tell you what to do.</p>
+      return paint('home' + peek, card(`${elf}<h2>You're in, ${esc(name(me.pid))}!</h2>${AR('أنت مشارك يا ' + bdi(name(me.pid)) + '!', 1)}<p>Keep this page open and watch the big screen. When a round starts, your phone will tell you what to do.</p>${AR('أبقِ هذه الصفحة مفتوحة وتابع الشاشة الكبيرة. عندما تبدأ الجولة سيخبرك هاتفك بما عليك فعله.')}
         <p class="small">You're Secret Santa for <span class="blur ${peek ? 'show' : ''}" data-act="peek">${esc(name(me.rec))}</span> ${peek ? '' : '(tap to peek)'}</p>
-        <button class="ghost" data-act="reset">Wrong name? Start over</button>`));
+        <button class="ghost" data-act="reset">Wrong name? Start over · ابدأ من جديد</button>`));
     }
     if (st.det === me.pid){
-      const t = { intro: ['You\'re the detective!', 'Stand up! Ask yes/no questions out loud. Each one knocks out everyone who answers differently from your Santa.'],
-                  asking: ['Waiting for answers…', 'Everyone is answering your question. Watch the big screen.'],
-                  result: st.inn <= 1 ? ['Only one left!', 'Who\'s your Santa? Point at them, then the host reveals.'] : ['Watch the screen!', 'Get your next question ready.'],
-                  reveal: ['Here comes your Santa!', 'Look at the big screen.'] }[ph];
+      const t = { intro: ['You\'re the detective!', 'Stand up! Ask yes/no questions out loud. Each one knocks out everyone who answers differently from your Santa.', 'أنت المحقّق!', 'قف واسأل بصوت عالٍ أسئلة جوابها نعم أو لا. كل من يجيب بعكس بابا نويل الخاص بك يخرج.'],
+                  asking: ['Waiting for answers…', 'Everyone is answering your question. Watch the big screen.', 'بانتظار الأجوبة…', 'الجميع يجيب عن سؤالك. تابع الشاشة الكبيرة.'],
+                  result: st.inn <= 1 ? ['Only one left!', 'Who\'s your Santa? Point at them, then the host reveals.', 'بقي شخص واحد!', 'من هو بابا نويل الخاص بك؟ أشِر إليه.'] : ['Watch the screen!', 'Get your next question ready.', 'تابع الشاشة!', 'حضّر سؤالك التالي.'],
+                  reveal: ['Here comes your Santa!', 'Look at the big screen.', 'حان وقت الكشف!', 'انظر إلى الشاشة الكبيرة.'] }[ph];
       const L = Object.entries(st.clues || {}).sort((a, b) => a[0] - b[0]);
       const cl = L.length ? `<div class="pclues"><p class="kick">Your Santa said</p>${L.map(([k, c]) => `<div><span>${c.q ? esc(c.q) : 'Question ' + esc(k)}</span><b class="${c.a}">${c.a === 'y' ? 'YES' : 'NO'}</b></div>`).join('')}</div>` : '';
-      return paint('det' + ph + st.qid + st.inn + L.length, card(`<h2>${t[0]}</h2><p>${t[1]}</p>${cl}`, 'det'));
+      return paint('det' + ph + st.qid + st.inn + L.length, card(`<h2>${t[0]}</h2>${AR(t[2], 1)}<p>${t[1]}</p>${AR(t[3])}${cl}`, 'det'));
     }
     if (ph === 'reveal'){
-      if (isSanta()) return paint('rv1' + st.rid, card('<h2>Stand up, Santa!</h2><p>You\'ve been revealed. Go hand over your gift!</p>', 'win'));
-      return paint('rv0' + st.rid, card(elf + '<h2>Drumroll…</h2><p>Watch the big screen.</p>'));
+      if (isSanta()) return paint('rv1' + st.rid, card('<h2>Stand up, Santa!</h2>' + AR('قف يا بابا نويل!', 1) + '<p>You\'ve been revealed. Go hand over your gift!</p>' + AR('انكشف أمرك! اذهب وسلّم هديتك.'), 'win'));
+      return paint('rv0' + st.rid, card(elf + '<h2>Drumroll…</h2>' + AR('لحظة الكشف…', 1) + '<p>Watch the big screen.</p>' + AR('تابع الشاشة الكبيرة.')));
     }
-    if (!inPool()) return paint('watch' + st.rid, card(elf + '<h2>Watching this round</h2><p>You joined after it started. You\'ll be in the next one.</p>'));
-    if (isOut()) return paint('out' + st.rid, card('<h2>You\'re out!</h2><p>Your answer didn\'t match the Santa\'s. Watch the big screen to see who\'s still hiding.</p>', 'out'));
+    if (!inPool()) return paint('watch' + st.rid, card(elf + '<h2>Watching this round</h2>' + AR('تتابع هذه الجولة', 1) + '<p>You joined after it started. You\'ll be in the next one.</p>' + AR('انضممت بعد بدء الجولة، ستشارك في الجولة القادمة.')));
+    if (isOut()) return paint('out' + st.rid, card('<h2>You\'re out!</h2>' + AR('خرجت من هذه الجولة!', 1) + '<p>Your answer didn\'t match the Santa\'s. Watch the big screen to see who\'s still hiding.</p>' + AR('جوابك لم يطابق جواب بابا نويل. تابع الشاشة لترى من لا يزال مختبئاً.'), 'out'));
     if (ph === 'intro'){
       const msg = isSanta() ? 'Psst… this is your person. Answer every question truthfully.' : 'Get ready. Answer every question truthfully about yourself.';
-      return paint('intro' + st.rid, card(`${elf}<h2>New round!</h2><p class="q">${esc(name(st.det))} is the detective</p><p>${msg}</p>`));
+      const amsg = isSanta() ? 'هذا هو الشخص الذي اشتريت له الهدية. أجب عن كل سؤال بصدق.' : 'استعد. أجب عن كل سؤال بصدق عن نفسك.';
+      return paint('intro' + st.rid, card(`${elf}<h2>New round!</h2>${AR('جولة جديدة!', 1)}<p class="q">${esc(name(st.det))} is the detective</p>${AR(bdi(name(st.det)) + ' هو المحقّق')}<p>${msg}</p>${AR(amsg)}`));
     }
     if (ph === 'asking'){
       const mine = (flags.a || {})[st.qid];
       return paint('ask' + st.qid + mine, card(`<p class="kick">Question ${st.qn}</p><p class="q">${st.qtext ? esc(st.qtext) : 'Listen to ' + esc(name(st.det)) + '\'s question'}</p>
-        <div class="yn ${mine ? 'picked' : ''}"><button class="y ${mine === 'y' ? 'on' : ''}" data-act="ans" data-v="y">YES</button><button class="n ${mine === 'n' ? 'on' : ''}" data-act="ans" data-v="n">NO</button></div>
-        <p class="small">${mine ? 'Locked in. You can change it until the host locks answers.' : 'Answer truthfully about yourself.'}</p>`));
+        <div class="yn ${mine ? 'picked' : ''}"><button class="y ${mine === 'y' ? 'on' : ''}" data-act="ans" data-v="y">YES<span class="arb" lang="ar">نعم</span></button><button class="n ${mine === 'n' ? 'on' : ''}" data-act="ans" data-v="n">NO<span class="arb" lang="ar">لا</span></button></div>
+        <p class="small">${mine ? 'Locked in. You can change it until the host locks answers.' : 'Answer truthfully about yourself.'}</p>${AR(mine ? 'تم تسجيل جوابك. يمكنك تغييره قبل أن يغلق المضيف الأجوبة.' : 'أجب بصدق عن نفسك.')}`));
     }
     if (ph === 'result'){
-      if (st.inn === 1) return paint('last' + st.qid, card('<h2>You\'re the last one!</h2><p>Keep a straight face…</p>', 'win'));
-      return paint('in' + st.qid, card(`${elf}<h2>Still in!</h2><p>${st.inn} players left. Get ready for the next question.</p>`));
+      if (st.inn === 1) return paint('last' + st.qid, card('<h2>You\'re the last one!</h2>' + AR('أنت الأخير!', 1) + '<p>Keep a straight face…</p>' + AR('حافظ على هدوئك…'), 'win'));
+      return paint('in' + st.qid, card(`${elf}<h2>Still in!</h2>${AR('ما زلت في اللعبة!', 1)}<p>${st.inn} players left. Get ready for the next question.</p>${AR('بقي ' + st.inn + ' لاعبين. استعد للسؤال التالي.')}`));
     }
   }
   function paint(v, html){ if (v === view && v !== 'name' && v !== 'rec') return; view = v; app.innerHTML = html; }
