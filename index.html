@@ -124,7 +124,8 @@ button[data-primary]:not(:disabled){animation:glow 2.4s ease-in-out infinite}
 <path d="M0 160 L60 40 L120 160Z M90 160 L170 10 L250 160Z M220 160 L280 60 L340 160Z M320 160 L400 30 L480 160Z M460 160 L520 70 L580 160Z M560 160 L650 20 L740 160Z M710 160 L770 60 L830 160Z M800 160 L880 25 L960 160Z M940 160 L1000 65 L1060 160Z M1030 160 L1110 15 L1200 160Z"/></g></svg>
 <!-- ================= HOST (big screen) ================= -->
 <style>
-#host{display:grid;grid-template-rows:auto auto 1fr auto;min-height:100vh}
+#host{display:flex;flex-direction:column;min-height:100vh}
+#stage{flex:1}
 #host header{display:flex;align-items:center;gap:18px;padding:16px 28px;flex-wrap:wrap}
 #host header .logo{font:700 26px Fredoka,sans-serif;display:flex;align-items:center;gap:10px}
 #host header .logo svg{width:34px;height:40px}
